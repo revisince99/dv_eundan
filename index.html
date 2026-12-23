@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" id="themeColorMeta" content="#F6F7F9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DV 광고2팀" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
   <title>DV 마케팅 광고 2팀 | 일별 캠페인 기간 비교</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -566,6 +570,23 @@
     <!-- ======================================================= -->
     <!-- VIEW 0 (MAIN TAB): 오늘의 브리핑 (DAILY BRIEFING)        -->
     <!-- ======================================================= -->
+    <!-- Mobile PWA App Install Banner (Hidden on Desktop / Already Installed) -->
+    <div id="pwaMobileBanner" class="md:hidden mb-4 bg-white dark:bg-[#18181D] rounded-2xl px-4 py-3 flex items-center justify-between gap-3 border border-dv-500/20 shadow-sm">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-dv-50 dark:bg-dv-500/15 text-dv-600 dark:text-dv-400 flex items-center justify-center shrink-0">
+          <i data-lucide="download" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-ink-900 dark:text-white truncate">홈 화면에 앱으로 설치</div>
+          <div class="text-[10.5px] text-ink-400 dark:text-zinc-400 truncate">전체 화면 앱처럼 빠르게 브리핑 · 로테이션 확인</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="pwaBannerInstallBtn" class="px-3 py-1.5 rounded-full bg-dv-500 hover:bg-dv-600 text-white text-[11px] font-semibold transition cursor-pointer">설치</button>
+        <button type="button" id="pwaBannerCloseBtn" class="p-1 text-ink-400 hover:text-ink-900 dark:hover:text-white cursor-pointer" title="닫기"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+    </div>
+
     <section id="panel-briefing" class="tab-panel space-y-5">
       <!-- Unified Daily Briefing Workspace Card -->
       <div class="surface-card rounded-[28px] overflow-hidden border border-black/[0.06] dark:border-white/[0.09]">
@@ -1662,38 +1683,62 @@
       </div>
 
       <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto custom-scroll">
-        <!-- Section 1: Desktop App Install -->
+        <!-- Section 1: PWA App Install (Matched to DV 광고 2팀 보고 대시보드) -->
         <div class="rounded-2xl border border-black/[0.07] dark:border-white/[0.09] bg-[#FAFAFC] dark:bg-white/[0.03] p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <i data-lucide="monitor-down" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
-              <span class="text-xs font-extrabold text-ink-900 dark:text-white">1. 컴퓨터에 앱으로 설치하기</span>
+              <i data-lucide="smartphone" class="w-4 h-4 text-dv-500"></i>
+              <span class="text-xs font-extrabold text-ink-900 dark:text-white">1. PC · 모바일 앱으로 설치하기</span>
             </div>
             <span id="pwaInstallStateBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">PWA 지원</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button id="btnTriggerNativeInstall" type="button" class="hidden sm:col-span-2 btn-obsidian px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
-              <i data-lucide="download" class="w-3.5 h-3.5 text-dv-400"></i><span>지금 바로 데스크톱 앱 설치</span>
-            </button>
-            <button id="btnDownloadStandaloneApp" type="button" class="btn-obsidian px-3.5 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
-              <i data-lucide="file-down" class="w-3.5 h-3.5 text-dv-400"></i><span>1단계: 앱 파일(.html) 저장</span>
-            </button>
-            <button id="btnDownloadWinLauncher" type="button" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
-              <i data-lucide="app-window" class="w-3.5 h-3.5"></i><span>2단계: Windows 앱 실행기(.bat)</span>
-            </button>
+          <p class="text-[11.5px] text-ink-600 dark:text-zinc-300 leading-relaxed">
+            홈 화면 또는 PC에 추가하면 브라우저 주소창 없이 일반 앱처럼 전체 화면으로 빠르게 실행할 수 있습니다.
+          </p>
+
+          <button id="btnTriggerNativeInstall" type="button" class="hidden w-full btn-obsidian px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-dv-400"></i><span>지금 바로 앱 설치</span>
+          </button>
+
+          <div class="space-y-2 text-[11.5px]">
+            <div class="p-3.5 rounded-xl bg-white dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] space-y-1.5">
+              <div class="font-bold text-ink-900 dark:text-white flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px]">PC</span>
+                <span>Chrome · Edge 브라우저</span>
+              </div>
+              <ol class="list-decimal list-inside space-y-0.5 text-ink-600 dark:text-zinc-300 leading-relaxed">
+                <li>주소창 오른쪽 끝 <strong>앱 설치(⊕)</strong> 아이콘을 클릭합니다.</li>
+                <li>아이콘이 안 보이면 우측 상단 <strong>메뉴(⋮) → 저장 및 공유 → 앱으로 설치</strong>를 선택합니다.</li>
+              </ol>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] space-y-1.5">
+              <div class="font-bold text-ink-900 dark:text-white flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-ink-900 dark:bg-white text-white dark:text-ink-900 text-[10px]">iPhone · iPad</span>
+                <span>Safari 브라우저</span>
+              </div>
+              <ol class="list-decimal list-inside space-y-0.5 text-ink-600 dark:text-zinc-300 leading-relaxed">
+                <li>화면 하단 가운데 <strong>공유 버튼(↑)</strong>을 누릅니다.</li>
+                <li>메뉴에서 <strong>홈 화면에 추가</strong>를 선택하고 <strong>추가</strong>를 누릅니다.</li>
+              </ol>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] space-y-1.5">
+              <div class="font-bold text-ink-900 dark:text-white flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-dv-500 text-white text-[10px]">Android</span>
+                <span>Chrome · 삼성 인터넷</span>
+              </div>
+              <ol class="list-decimal list-inside space-y-0.5 text-ink-600 dark:text-zinc-300 leading-relaxed">
+                <li>우측 상단 <strong>메뉴(⋮)</strong> 버튼을 누릅니다.</li>
+                <li><strong>앱 설치</strong> 또는 <strong>홈 화면에 추가</strong>를 누릅니다.</li>
+              </ol>
+            </div>
           </div>
 
-          <div class="text-[11px] text-ink-600 dark:text-zinc-300 space-y-2 leading-relaxed pt-1">
-            <div class="rounded-xl bg-white dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.07] p-3 space-y-1">
-              <div class="font-extrabold text-ink-900 dark:text-white">방법 A · 로컬 PC에서 바로 앱 창으로 실행 (가장 쉬움)</div>
-              <p class="text-ink-500 dark:text-zinc-400">Chrome/Edge는 보안상 로컬 파일(<code class="font-mono text-[10px]">file://</code>)에서 '앱 설치' 버튼이 비활성화됩니다. 위 <strong>1단계(.html)</strong>와 <strong>2단계(.bat)</strong>를 같은 폴더에 저장한 뒤 <strong>DV_광고2팀_앱실행.bat</strong>을 더블클릭하면 주소창 없는 <strong>전용 PC 앱 창</strong>으로 바로 열립니다.</p>
-            </div>
-            <div class="rounded-xl bg-white dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.07] p-3 space-y-1">
-              <div class="font-extrabold text-ink-900 dark:text-white">방법 B · Chrome/Edge 공식 앱 설치 + Windows 알림</div>
-              <p class="text-ink-500 dark:text-zinc-400">1단계에서 저장한 <code class="font-mono text-[10px]">.html</code> 파일을 무료 정적 호스팅(Netlify Drop·GitHub Pages 등)에 올려 <code class="font-mono text-[10px]">https://</code> 주소로 열면 Chrome/Edge 주소창 우측 <strong>앱 설치(⊕)</strong>와 <strong>Windows 작업표시줄 OS 알림</strong>이 100% 공식 활성화됩니다.</p>
-            </div>
-          </div>
+          <p class="text-[10.5px] text-ink-400 dark:text-zinc-500 leading-relaxed">
+            GitHub Pages(HTTPS) 주소로 접속하시면 PC Chrome·Edge 및 Android에서 원클릭 자동 설치 팝업이 바로 지원됩니다.
+          </p>
         </div>
 
         <!-- Section 2: Windows Taskbar Notifications -->
@@ -6830,39 +6875,83 @@ function doPost(e) {
         let fav = document.querySelector('link[rel="icon"]');
         if (!fav) { fav = document.createElement('link'); fav.rel = 'icon'; document.head.appendChild(fav); }
         fav.href = generatedAppIconUrl;
-        let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
-        if (!appleIcon) { appleIcon = document.createElement('link'); appleIcon.rel = 'apple-touch-icon'; document.head.appendChild(appleIcon); }
+        let appleIcon = document.getElementById('appleTouchIcon') || document.querySelector('link[rel="apple-touch-icon"]');
+        if (!appleIcon) { appleIcon = document.createElement('link'); appleIcon.id = 'appleTouchIcon'; appleIcon.rel = 'apple-touch-icon'; document.head.appendChild(appleIcon); }
         appleIcon.href = generatedAppIconUrl;
+      }
 
+      const iconHref = generatedAppIconUrl || document.getElementById('appleTouchIcon')?.getAttribute('href') || '';
+      try {
+        const manifest = {
+          name: 'DV 광고 2팀 · 고려은단 스튜디오',
+          short_name: 'DV 광고2팀',
+          description: '고려은단 네이버 검색광고 성과 대시보드 · 팀 브리핑 · 로테이션 · 캘린더',
+          start_url: window.location.href.split('#')[0],
+          display: 'standalone',
+          orientation: 'portrait-primary',
+          background_color: '#F6F7F9',
+          theme_color: '#E07A1F',
+          icons: iconHref ? [
+            { src: iconHref, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: iconHref, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ] : []
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+
+      // Register lightweight SW when hosted over HTTPS / localhost (GitHub Pages)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         try {
-          const manifest = {
-            name: 'DV 광고 2팀 · 고려은단 스튜디오',
-            short_name: 'DV 광고 2팀',
-            start_url: '.',
-            display: 'standalone',
-            background_color: '#141416',
-            theme_color: '#E07A1F',
-            description: '고려은단 네이버 검색광고 성과 대시보드 및 팀 로테이션·캘린더 운영 스튜디오',
-            icons: [
-              { src: generatedAppIconUrl, sizes: '192x192', type: 'image/png' },
-              { src: generatedAppIconUrl, sizes: '512x512', type: 'image/png' }
-            ]
-          };
-          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-          const link = document.createElement('link');
-          link.rel = 'manifest';
-          link.href = URL.createObjectURL(blob);
-          document.head.appendChild(link);
+          const swCode = "self.addEventListener('install', e => self.skipWaiting()); self.addEventListener('activate', e => e.waitUntil(self.clients.claim())); self.addEventListener('fetch', () => {});";
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
         } catch (e) {}
+      }
+
+      const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const headerBtn = document.getElementById('btnInstallApp');
+      const banner = document.getElementById('pwaMobileBanner');
+      const dismissed = (() => { try { return localStorage.getItem('krd_pwa_banner_dismissed') === '1'; } catch (e) { return false; } })();
+
+      if (isStandaloneApp) {
+        if (headerBtn) headerBtn.classList.add('hidden');
+        if (banner) banner.classList.add('hidden');
+      } else if (dismissed && banner) {
+        banner.classList.add('hidden');
       }
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
+        if (headerBtn) headerBtn.classList.remove('hidden');
         document.getElementById('btnTriggerNativeInstall')?.classList.remove('hidden');
         const badge = document.getElementById('pwaInstallStateBadge');
-        if (badge) badge.textContent = '즉시 설치 가능';
+        if (badge) badge.textContent = '원클릭 설치 가능';
       });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (headerBtn) headerBtn.classList.add('hidden');
+        if (banner) banner.classList.add('hidden');
+        document.getElementById('installAppModal')?.classList.add('hidden');
+        showToast('홈 화면에 앱이 설치되었습니다');
+      });
+    }
+
+    async function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+        }
+      } else {
+        openInstallAppModal();
+      }
     }
 
     function updateDesktopNotifyUI() {
@@ -7000,67 +7089,6 @@ function doPost(e) {
       if (window.lucide) lucide.createIcons();
     }
 
-    function downloadStandaloneHtmlApp() {
-      try {
-        const modal = document.getElementById('installAppModal');
-        const wasOpen = modal && !modal.classList.contains('hidden');
-        if (wasOpen) modal.classList.add('hidden');
-        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        if (wasOpen) modal.classList.remove('hidden');
-        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'DV_광고2팀_스튜디오.html';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-        showToast('1단계 완료: DV_광고2팀_스튜디오.html 저장됨! 2단계 실행기도 함께 저장하세요.');
-      } catch (e) {
-        showToast('파일 저장에 실패했습니다.');
-      }
-    }
-
-    function downloadWindowsAppLauncher() {
-      try {
-        const bat = [
-          '@echo off',
-          'chcp 65001 >nul',
-          'set "APP=%~dp0DV_광고2팀_스튜디오.html"',
-          'if not exist "%APP%" (',
-          '  echo [안내] DV_광고2팀_스튜디오.html 파일을 이 실행기와 같은 폴더에 두세요.',
-          '  pause',
-          '  exit /b',
-          ')',
-          'set "URL=file:///%APP:\=/%"',
-          'if exist "%ProgramFiles%\Google\Chrome\Application\chrome.exe" (',
-          '  start "" "%ProgramFiles%\Google\Chrome\Application\chrome.exe" --app="%URL%"',
-          ') else if exist "%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe" (',
-          '  start "" "%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe" --app="%URL%"',
-          ') else if exist "%LocalAppData%\Google\Chrome\Application\chrome.exe" (',
-          '  start "" "%LocalAppData%\Google\Chrome\Application\chrome.exe" --app="%URL%"',
-          ') else if exist "%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe" (',
-          '  start "" "%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe" --app="%URL%"',
-          ') else if exist "%ProgramFiles%\Microsoft\Edge\Application\msedge.exe" (',
-          '  start "" "%ProgramFiles%\Microsoft\Edge\Application\msedge.exe" --app="%URL%"',
-          ') else (',
-          '  start "" "%APP%"',
-          ')'
-        ].join('\r\n');
-        const blob = new Blob([bat], { type: 'application/octet-stream' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'DV_광고2팀_앱실행.bat';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-        showToast('2단계 완료: DV_광고2팀_앱실행.bat 저장됨! 같은 폴더에서 더블클릭하면 PC 앱 창으로 열립니다.');
-      } catch (e) {
-        showToast('실행기 저장에 실패했습니다.');
-      }
-    }
-
     window.addEventListener('DOMContentLoaded', () => {
       setupPwaManifestAndInstall();
       initEvents();
@@ -7089,23 +7117,23 @@ function doPost(e) {
         syncTeamFromSheet(true);
       }
       const closeInstall = () => document.getElementById('installAppModal')?.classList.add('hidden');
-      document.getElementById('btnInstallApp')?.addEventListener('click', () => {
-        if (deferredInstallPrompt) {
-          deferredInstallPrompt.prompt();
-          deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
-        } else {
-          openInstallAppModal();
-        }
+      document.getElementById('btnInstallApp')?.addEventListener('click', () => triggerPwaInstall());
+      document.getElementById('pwaBannerInstallBtn')?.addEventListener('click', () => triggerPwaInstall());
+      document.getElementById('pwaBannerCloseBtn')?.addEventListener('click', () => {
+        document.getElementById('pwaMobileBanner')?.classList.add('hidden');
+        try { localStorage.setItem('krd_pwa_banner_dismissed', '1'); } catch (e) {}
       });
       document.getElementById('btnDesktopNotify')?.addEventListener('click', () => openInstallAppModal());
       document.getElementById('btnCloseInstallApp')?.addEventListener('click', closeInstall);
       document.getElementById('installAppBackdrop')?.addEventListener('click', closeInstall);
-      document.getElementById('btnDownloadStandaloneApp')?.addEventListener('click', () => downloadStandaloneHtmlApp());
-      document.getElementById('btnDownloadWinLauncher')?.addEventListener('click', () => downloadWindowsAppLauncher());
-      document.getElementById('btnTriggerNativeInstall')?.addEventListener('click', () => {
+      document.getElementById('btnTriggerNativeInstall')?.addEventListener('click', async () => {
         if (!deferredInstallPrompt) return;
         deferredInstallPrompt.prompt();
-        deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; closeInstall(); });
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          closeInstall();
+        }
       });
       document.getElementById('btnRequestDesktopNotify')?.addEventListener('click', async () => {
         if (!('Notification' in window)) {
