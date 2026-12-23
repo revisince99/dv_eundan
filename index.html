@@ -610,11 +610,11 @@
                     <i data-lucide="bell-ring" class="w-4 h-4"></i>
                   </span>
                   <div>
-                    <div class="flex items-center gap-2">
-                      <h3 class="text-[15px] font-extrabold text-ink-900 dark:text-white tracking-tight">내 로테이션 · 오늘 &amp; 내일</h3>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h3 class="text-[15px] font-extrabold text-ink-900 dark:text-white tracking-tight">내 오늘 · 다가오는 브리핑</h3>
                       <span id="bfCountRot" class="px-2 py-0.5 rounded-full text-[10.5px] font-extrabold bg-dv-50 dark:bg-dv-500/20 text-dv-700 dark:text-dv-300 num">0건</span>
                     </div>
-                    <p class="text-[11px] text-ink-400 dark:text-zinc-400">로그인한 본인이 오늘 또는 다음(내일) 차례인 로테이션만 표시됩니다.</p>
+                    <p class="text-[11px] text-ink-400 dark:text-zinc-400">오늘·내일 본인 로테이션과 추가된 오늘·다가오는 일정을 한곳에서 체크합니다.</p>
                   </div>
                 </div>
                 <button id="btnBriefingGoRotTab" type="button" class="text-[11.5px] font-bold text-ink-500 dark:text-zinc-300 hover:text-dv-600 dark:hover:text-dv-400 inline-flex items-center gap-1 transition cursor-pointer">
@@ -880,9 +880,13 @@
                   <div id="rouletteWinnerTask" class="text-xs text-ink-600 dark:text-zinc-300 truncate"></div>
                 </div>
               </div>
-              <button id="btnRouletteToCal" type="button" class="w-full py-2 rounded-xl bg-dv-500 hover:bg-dv-600 text-white text-xs font-extrabold shadow-xs transition cursor-pointer inline-flex items-center justify-center gap-1.5">
-                <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
-                <span>오늘 팀 캘린더에 바로 등록</span>
+              <div class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/80 dark:border-emerald-500/30 text-[11px] font-bold text-apple-green dark:text-emerald-300">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>오늘 캘린더 자동 등록 · 전체 팀원 알림 발송 완료</span>
+              </div>
+              <button id="btnRouletteToCal" type="button" class="w-full py-2 rounded-xl bg-white dark:bg-white/10 hover:bg-ink-50 dark:hover:bg-white/15 border border-black/[0.08] dark:border-white/10 text-ink-800 dark:text-white text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+                <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-apple-blue"></i>
+                <span>팀 캘린더에서 확인하기</span>
               </button>
             </div>
 
@@ -905,23 +909,51 @@
     <!-- ======================================================= -->
     <section id="panel-rotations" class="tab-panel hidden space-y-5">
       <div class="surface-card rounded-[28px] overflow-hidden border border-black/[0.06] dark:border-white/[0.09]">
-        <div class="px-5 sm:px-7 py-5 bg-gradient-to-r from-[#FFF7ED] via-[#FFFFFF] to-[#F8FAFC] dark:from-dv-500/15 dark:via-[#1C1C22] dark:to-[#18181D] border-b border-black/[0.06] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-dv-500 text-white text-[10px] font-extrabold tracking-wide">ROTATION STUDIO</span>
-              <span id="rotMgmtStatsBadge" class="text-xs font-bold text-ink-500 dark:text-zinc-400 num">총 0개 운영 중</span>
+        <!-- Top Flagship Header -->
+        <div class="px-5 sm:px-7 py-6 bg-gradient-to-r from-[#FFF7ED] via-[#FFFFFF] to-[#F8FAFC] dark:from-dv-500/15 dark:via-[#1C1C22] dark:to-[#18181D] border-b border-black/[0.06] dark:border-white/[0.08] space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#141416] dark:bg-dv-500 text-white text-[10px] font-extrabold tracking-wider">ROTATION STUDIO</span>
+                <span id="rotMgmtStatsBadge" class="text-xs font-bold text-ink-500 dark:text-zinc-400 num">총 0개 운영 중</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-ink-900 dark:text-white tracking-tight">로테이션 관리</h2>
+              <p class="text-xs text-ink-500 dark:text-zinc-400">팀 순번을 한눈에 관리하고, 카드 순서 변경·현재 차례 즉시 지정·편집·삭제를 실시간으로 동기화합니다.</p>
             </div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-ink-900 dark:text-white tracking-tight">로테이션 관리</h2>
-            <p class="text-xs text-ink-500 dark:text-zinc-400">순서 변경, 현재 차례 즉시 지정, 편집 및 삭제가 실시간으로 Supabase에 저장됩니다.</p>
+            <button id="btnRotTabAdd" type="button" class="btn-obsidian px-5 py-2.5 rounded-full text-xs font-extrabold inline-flex items-center gap-2 shadow-[0_8px_20px_rgba(20,20,22,0.18)] hover:translate-y-[-1px] transition cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4 text-dv-400"></i>
+              <span>새 로테이션 만들기</span>
+            </button>
           </div>
-          <button id="btnRotTabAdd" type="button" class="btn-obsidian px-4 py-2.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
-            <i data-lucide="plus" class="w-4 h-4 text-dv-400"></i>
-            <span>새 로테이션 만들기</span>
-          </button>
+
+          <!-- 3-Card Summary KPI Strip + Filter Pills -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="grid grid-cols-3 gap-2.5 flex-1 max-w-xl">
+              <div class="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.08] px-3.5 py-2.5">
+                <div class="text-[10.5px] font-bold text-ink-400 dark:text-zinc-400">전체 로테이션</div>
+                <div id="rotKpiTotal" class="text-lg font-extrabold text-ink-900 dark:text-white num mt-0.5">0개</div>
+              </div>
+              <div class="rounded-2xl bg-dv-50/80 dark:bg-dv-500/15 border border-dv-200/80 dark:border-dv-500/30 px-3.5 py-2.5">
+                <div class="text-[10.5px] font-bold text-dv-700 dark:text-dv-300">오늘 내 차례</div>
+                <div id="rotKpiMine" class="text-lg font-extrabold text-dv-600 dark:text-dv-400 num mt-0.5">0건</div>
+              </div>
+              <div class="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.08] px-3.5 py-2.5">
+                <div class="text-[10.5px] font-bold text-ink-400 dark:text-zinc-400">참여 팀원</div>
+                <div id="rotKpiMembers" class="text-lg font-extrabold text-ink-900 dark:text-white num mt-0.5">0명</div>
+              </div>
+            </div>
+
+            <div class="seg-track inline-flex items-center text-[11.5px] self-start lg:self-auto" role="tablist" aria-label="로테이션 필터">
+              <button type="button" data-rot-filter="ALL" class="rot-filter-btn seg-active px-3.5 py-1.5 rounded-full transition cursor-pointer">전체</button>
+              <button type="button" data-rot-filter="MINE" class="rot-filter-btn seg-inactive px-3.5 py-1.5 rounded-full transition cursor-pointer">내 차례만</button>
+              <button type="button" data-rot-filter="DAILY" class="rot-filter-btn seg-inactive px-3.5 py-1.5 rounded-full transition cursor-pointer">매일</button>
+              <button type="button" data-rot-filter="PERIODIC" class="rot-filter-btn seg-inactive px-3.5 py-1.5 rounded-full transition cursor-pointer">주·월·직접</button>
+            </div>
+          </div>
         </div>
 
-        <div class="p-5 sm:p-6">
-          <div id="rotationMgmtGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        <div class="p-5 sm:p-7 bg-[#FAFAFC]/70 dark:bg-transparent">
+          <div id="rotationMgmtGrid" class="grid grid-cols-1 xl:grid-cols-2 gap-5"></div>
         </div>
       </div>
     </section>
@@ -1640,22 +1672,27 @@
             <span id="pwaInstallStateBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">PWA 지원</span>
           </div>
 
-          <div class="flex flex-wrap gap-2">
-            <button id="btnTriggerNativeInstall" type="button" class="hidden btn-obsidian px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="btnTriggerNativeInstall" type="button" class="hidden sm:col-span-2 btn-obsidian px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
               <i data-lucide="download" class="w-3.5 h-3.5 text-dv-400"></i><span>지금 바로 데스크톱 앱 설치</span>
             </button>
-            <button id="btnDownloadStandaloneApp" type="button" class="btn-obsidian px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
-              <i data-lucide="file-down" class="w-3.5 h-3.5 text-dv-400"></i><span>독립 실행 앱 파일(.html) 저장</span>
+            <button id="btnDownloadStandaloneApp" type="button" class="btn-obsidian px-3.5 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
+              <i data-lucide="file-down" class="w-3.5 h-3.5 text-dv-400"></i><span>1단계: 앱 파일(.html) 저장</span>
+            </button>
+            <button id="btnDownloadWinLauncher" type="button" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="app-window" class="w-3.5 h-3.5"></i><span>2단계: Windows 앱 실행기(.bat)</span>
             </button>
           </div>
 
-          <div class="text-[11.5px] text-ink-600 dark:text-zinc-300 space-y-1.5 leading-relaxed pt-1">
-            <div class="font-bold text-ink-800 dark:text-zinc-100">Windows Chrome / Edge 작업표시줄 앱 설치 방법</div>
-            <ol class="list-decimal list-inside space-y-1 text-[11px] text-ink-500 dark:text-zinc-400">
-              <li>저장한 <code class="px-1 py-0.5 rounded bg-black/[0.05] dark:bg-white/10 font-mono text-[10.5px]">DV_광고2팀_스튜디오.html</code> 파일을 Chrome 또는 Edge로 엽니다.</li>
-              <li>우측 상단 <strong>메뉴(⋮) → 전송, 저장 및 공유 → 바로가기 만들기</strong>를 클릭합니다.</li>
-              <li><strong>"창으로 열기"</strong>에 체크 후 만들기 → 바탕화면 아이콘을 <strong>작업표시줄에 고정</strong>하면 일반 PC 앱처럼 실행됩니다.</li>
-            </ol>
+          <div class="text-[11px] text-ink-600 dark:text-zinc-300 space-y-2 leading-relaxed pt-1">
+            <div class="rounded-xl bg-white dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.07] p-3 space-y-1">
+              <div class="font-extrabold text-ink-900 dark:text-white">방법 A · 로컬 PC에서 바로 앱 창으로 실행 (가장 쉬움)</div>
+              <p class="text-ink-500 dark:text-zinc-400">Chrome/Edge는 보안상 로컬 파일(<code class="font-mono text-[10px]">file://</code>)에서 '앱 설치' 버튼이 비활성화됩니다. 위 <strong>1단계(.html)</strong>와 <strong>2단계(.bat)</strong>를 같은 폴더에 저장한 뒤 <strong>DV_광고2팀_앱실행.bat</strong>을 더블클릭하면 주소창 없는 <strong>전용 PC 앱 창</strong>으로 바로 열립니다.</p>
+            </div>
+            <div class="rounded-xl bg-white dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.07] p-3 space-y-1">
+              <div class="font-extrabold text-ink-900 dark:text-white">방법 B · Chrome/Edge 공식 앱 설치 + Windows 알림</div>
+              <p class="text-ink-500 dark:text-zinc-400">1단계에서 저장한 <code class="font-mono text-[10px]">.html</code> 파일을 무료 정적 호스팅(Netlify Drop·GitHub Pages 등)에 올려 <code class="font-mono text-[10px]">https://</code> 주소로 열면 Chrome/Edge 주소창 우측 <strong>앱 설치(⊕)</strong>와 <strong>Windows 작업표시줄 OS 알림</strong>이 100% 공식 활성화됩니다.</p>
+            </div>
           </div>
         </div>
 
@@ -3955,7 +3992,8 @@ function doPost(e) {
     // ============================================================
     const STORAGE_KEY_TEAM = 'dv_ad2_team_ops_v1';
     const STORAGE_KEY_USER = 'dv_ad2_current_user_v1';
-    const TODAY_ISO = '2026-12-23';
+    const _nowLocalDt = new Date();
+    const TODAY_ISO = `${_nowLocalDt.getFullYear()}-${String(_nowLocalDt.getMonth() + 1).padStart(2, '0')}-${String(_nowLocalDt.getDate()).padStart(2, '0')}`;
 
     const AVATAR_SVG_PRESETS = [
       { key: 'svg:p_slate', label: '기본(슬레이트)', bg: '#EEF2F7', fg: '#334155', svg: '<circle cx="12" cy="8.5" r="3.6" fill="currentColor"/><path d="M5 19.5c.6-3.7 3.5-5.8 7-5.8s6.4 2.1 7 5.8" fill="currentColor"/>' },
@@ -4070,8 +4108,8 @@ function doPost(e) {
       drawCards: [],
       currentUser: null,
       selectedLoginUserId: 'u1',
-      calYear: 2026,
-      calMonth: 11,
+      calYear: _nowLocalDt.getFullYear(),
+      calMonth: _nowLocalDt.getMonth(),
       selectedDate: '',
       calFilter: 'ALL',
       sheetSynced: false
@@ -4565,10 +4603,36 @@ function doPost(e) {
     function recordPickerWinner(winnerUsers, modeLabel, customDisplayLabel) {
       const names = customDisplayLabel || winnerUsers.map(w => w.name).join(', ');
       const taskText = (document.getElementById('rouletteTaskInput')?.value || '').trim() || '확인 · 전달 담당';
-      teamState.rouletteLastWinner = { winner: names, task: `[${modeLabel}] ${taskText}`, at: nowStamp() };
+      const runnerName = teamState.currentUser ? teamState.currentUser.name : '팀원';
+      const winId = 'pick_' + Date.now();
+      teamState.rouletteLastWinner = {
+        id: winId,
+        winner: names,
+        task: `[${modeLabel}] ${taskText}`,
+        at: nowStamp(),
+        by: runnerName
+      };
       teamState.rouletteHistory.unshift(teamState.rouletteLastWinner);
-      teamState.rouletteHistory = teamState.rouletteHistory.slice(0, 10);
-      pushTeamToSheet('team_save_roulette', { rouletteHistory: teamState.rouletteHistory });
+      teamState.rouletteHistory = teamState.rouletteHistory.slice(0, 12);
+
+      // 1) Auto-register winning assignment(s) straight into today's Team Calendar
+      winnerUsers.forEach((w, idx) => {
+        const prizePart = w.prizeLabel ? ` · ${w.prizeLabel}` : '';
+        teamState.events.push({
+          id: `ev_${Date.now()}_${idx}`,
+          date: TODAY_ISO,
+          title: `[${modeLabel}] ${taskText}${prizePart}`,
+          category: '모니터링',
+          assignee: w.name,
+          isDone: false,
+          doneBy: '',
+          doneAt: '',
+          memo: `담당자 뽑기 자동 등록 (${runnerName} 실행)`
+        });
+      });
+
+      // 2) Push both events & rouletteHistory to Supabase immediately so ALL teammates receive realtime alert
+      pushTeamToSheet('team_save_picker_auto', { events: teamState.events, rouletteHistory: teamState.rouletteHistory });
 
       const box = document.getElementById('rouletteResultBox');
       const idle = document.getElementById('pickerIdleHint');
@@ -4587,8 +4651,14 @@ function doPost(e) {
       if (box) box.classList.remove('hidden');
       if (idle) idle.classList.add('hidden');
       playPickerSfx('win');
-      renderRoulettePanel();
-      showToast(`${modeLabel} 당첨: ${names}님!`);
+
+      // 3) Fire local desktop notification immediately too
+      sendDesktopNotification(
+        `[DV 광고 2팀] ${modeLabel} 당첨: ${names}`,
+        `${taskText} · 오늘 팀 캘린더에 자동 등록되었습니다.`,
+        winId
+      );
+      renderTeamView();
     }
 
     // ---- SHARED PARTICIPANT +/- ADJUSTER (for Ladder & Draw freedom) ----
@@ -5366,36 +5436,177 @@ function doPost(e) {
       if (window.lucide) lucide.createIcons();
     }
 
+    // =========================================================================
+    // DATE-DRIVEN ROTATION ENGINE (Auto-advance by date; Done/Undo only marks status)
+    // =========================================================================
+    function parseIsoDateLocal(iso) {
+      const [y, m, d] = String(iso || TODAY_ISO).split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+    function formatIsoLocal(dt) {
+      const p = n => String(n).padStart(2, '0');
+      return `${dt.getFullYear()}-${p(dt.getMonth() + 1)}-${p(dt.getDate())}`;
+    }
+    function getMondayDate(dt) {
+      const d = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+      const day = d.getDay();
+      const diff = (day === 0 ? -6 : 1 - day);
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+    function getRotationScheduleState(r, refIso) {
+      const members = Array.isArray(r.members) ? r.members : [];
+      const len = Math.max(1, members.length);
+      const anchorIso = r.anchorDate || TODAY_ISO;
+      const refDate = parseIsoDateLocal(refIso || TODAY_ISO);
+      const ancDate = parseIsoDateLocal(anchorIso);
+      const baseIdx = Number(r.currentIndex) || 0;
+      const ct = r.cycleType || '매일';
+
+      let steps = 0;
+      let periodKey = '';
+      let periodLabel = '오늘';
+      let nextRolloverLabel = '';
+
+      // Completion check ALWAYS resets daily (D-YYYY-MM-DD), while assignee rotation follows 매일/주마다/월마다/맘대로!
+      periodKey = `D-${formatIsoLocal(refDate)}`;
+      periodLabel = '오늘';
+
+      if (ct === '주마다') {
+        const refMon = getMondayDate(refDate);
+        const ancMon = getMondayDate(ancDate);
+        steps = Math.floor(Math.round((refMon - ancMon) / 86400000) / 7);
+        const nextMon = new Date(refMon);
+        nextMon.setDate(nextMon.getDate() + 7);
+        nextRolloverLabel = `담당 유지 · 다음 주 월요일(${nextMon.getMonth() + 1}/${nextMon.getDate()}) 자동 전환`;
+      } else if (ct === '월마다') {
+        steps = (refDate.getFullYear() - ancDate.getFullYear()) * 12 + (refDate.getMonth() - ancDate.getMonth());
+        const nextMonth = new Date(refDate.getFullYear(), refDate.getMonth() + 1, 1);
+        nextRolloverLabel = `담당 유지 · 다음 달 1일(${nextMonth.getMonth() + 1}/1) 자동 전환`;
+      } else {
+        let intervalDays = 1;
+        if (ct === '맘대로' && r.customCycle) {
+          const s = String(r.customCycle);
+          const weekM = s.match(/(\d+)\s*주/);
+          const dayM = s.match(/(\d+)\s*일/);
+          if (s.includes('격주')) intervalDays = 14;
+          else if (weekM) intervalDays = Math.max(1, Number(weekM[1]) * 7);
+          else if (dayM) intervalDays = Math.max(1, Number(dayM[1]));
+        }
+        const diffDays = Math.round((refDate - ancDate) / 86400000);
+        steps = Math.floor(diffDays / intervalDays);
+        const nextDt = new Date(ancDate);
+        nextDt.setDate(nextDt.getDate() + (steps + 1) * intervalDays);
+        nextRolloverLabel = intervalDays === 1
+          ? `내일(${nextDt.getMonth() + 1}/${nextDt.getDate()}) 자동 전환`
+          : `담당 유지 · 다음 전환일 ${nextDt.getMonth() + 1}/${nextDt.getDate()}`;
+      }
+
+      const curIdx = (((baseIdx + steps) % len) + len) % len;
+      const nextIdx = (curIdx + 1) % len;
+      const curName = members[curIdx] || '미지정';
+      const nextName = members[nextIdx] || '';
+      const doneMap = (r.completedPeriods && typeof r.completedPeriods === 'object') ? r.completedPeriods : {};
+      const doneInfo = doneMap[periodKey] || null;
+
+      return {
+        curIdx,
+        nextIdx,
+        curName,
+        nextName,
+        periodKey,
+        periodLabel,
+        nextRolloverLabel,
+        isDone: Boolean(doneInfo),
+        doneInfo
+      };
+    }
+
+    function toggleRotationPeriodDone(rotId) {
+      const target = teamState.rotations.find(x => x.id === rotId);
+      if (!target || !target.members.length) return;
+      const st = getRotationScheduleState(target, TODAY_ISO);
+      if (!target.completedPeriods || typeof target.completedPeriods !== 'object') target.completedPeriods = {};
+      if (target.completedPeriods[st.periodKey]) {
+        delete target.completedPeriods[st.periodKey];
+        pushTeamToSheet('team_save_rotations', { rotations: teamState.rotations });
+        renderTeamView();
+        showToast(`'${target.title}' ${st.periodLabel} 완료를 취소했습니다.`);
+      } else {
+        const who = teamState.currentUser ? teamState.currentUser.name : st.curName;
+        const stamp = nowStamp();
+        target.completedPeriods[st.periodKey] = { by: who, at: stamp };
+        target.lastDoneBy = who;
+        target.lastDoneAt = stamp;
+        pushTeamToSheet('team_save_rotations', { rotations: teamState.rotations });
+        renderTeamView();
+        showToast(`'${target.title}' 오늘 완료 처리했습니다. (내일 완료 체크 자동 초기화)`);
+      }
+    }
+
+    function calcDDayLabel(isoDate) {
+      if (!isoDate) return '';
+      if (isoDate === TODAY_ISO) return '오늘';
+      const d1 = new Date(TODAY_ISO + 'T00:00:00');
+      const d2 = new Date(isoDate + 'T00:00:00');
+      const diff = Math.round((d2 - d1) / 86400000);
+      if (diff === 1) return '내일';
+      if (diff > 1) return `D-${diff}`;
+      return `${Math.abs(diff)}일 전`;
+    }
+
     function renderOverviewTeamHub() {
       const u = teamState.currentUser;
       const myName = u ? u.name : '';
 
+      // Update dynamic briefing date label
+      const bfDateLbl = document.getElementById('briefingDateLabel');
+      if (bfDateLbl) {
+        const days = ['일', '월', '화', '수', '목', '금', '토'];
+        const dt = parseIsoDateLocal(TODAY_ISO);
+        bfDateLbl.textContent = `${dt.getMonth() + 1}월 ${dt.getDate()}일 (${days[dt.getDay()]})`;
+      }
+
+      const tomorrowDt = parseIsoDateLocal(TODAY_ISO);
+      tomorrowDt.setDate(tomorrowDt.getDate() + 1);
+      const tomorrowIso = formatIsoLocal(tomorrowDt);
+
       const allRotItems = teamState.rotations.map(r => {
-        const len = Math.max(1, r.members.length);
-        const curIdx = ((r.currentIndex % len) + len) % len;
-        const nextIdx = (curIdx + 1) % len;
-        const curName = r.members[curIdx] || '미지정';
-        const nextName = r.members[nextIdx] || '';
-        const isTodayMine = Boolean(u && curName === u.name);
-        const isTomorrowMine = Boolean(u && !isTodayMine && len > 1 && nextName === u.name);
-        return { r, curIdx, nextIdx, curName, nextName, isTodayMine, isTomorrowMine };
+        const st = getRotationScheduleState(r, TODAY_ISO);
+        const tmSt = getRotationScheduleState(r, tomorrowIso);
+        const isTodayMine = Boolean(u && st.curName === u.name);
+        const isTomorrowRolloverMine = Boolean(u && !isTodayMine && tmSt.curName === u.name);
+        const isNextCycleMine = Boolean(u && !isTodayMine && !isTomorrowRolloverMine && r.members.length > 1 && st.nextName === u.name);
+        return {
+          r,
+          ...st,
+          isTodayMine,
+          isTomorrowMine: isTomorrowRolloverMine || isNextCycleMine,
+          tomorrowTag: isTomorrowRolloverMine ? '내일 내 로테이션' : (r.cycleType === '주마다' ? '다음 주 내 로테이션' : (r.cycleType === '월마다' ? '다음 달 내 로테이션' : '다음 내 로테이션'))
+        };
       });
 
       const myTodayRots = allRotItems.filter(x => x.isTodayMine);
+      const myTodayOpenRots = myTodayRots.filter(x => !x.isDone);
       const myTomorrowRots = allRotItems.filter(x => x.isTomorrowMine);
       const myBriefingRots = [...myTodayRots, ...myTomorrowRots];
 
       const scopedEvents = u ? teamState.events.filter(ev => !ev.assignee || ev.assignee === myName || ev.assignee === '전체') : teamState.events;
       const todayEvents = scopedEvents.filter(ev => ev.date === TODAY_ISO);
-      const todayOpen = todayEvents.filter(ev => !ev.isDone).length;
-      const upcomingEvents = scopedEvents.filter(ev => ev.date > TODAY_ISO && !ev.isDone);
+      const todayOpenEvents = todayEvents.filter(ev => !ev.isDone);
+      const todayOpen = todayOpenEvents.length;
+      const upcomingEvents = scopedEvents
+        .filter(ev => ev.date > TODAY_ISO && !ev.isDone)
+        .sort((a, b) => a.date.localeCompare(b.date));
 
-      const totalRemain = todayOpen + myTodayRots.length;
+      const totalRemain = todayOpen + myTodayOpenRots.length;
       const navSubB = document.getElementById('navSubBriefing');
       if (navSubB) navSubB.textContent = `${totalRemain}`;
 
       const rotCountEl = document.getElementById('bfCountRot');
-      if (rotCountEl) rotCountEl.textContent = u ? `오늘 ${myTodayRots.length} · 내일 ${myTomorrowRots.length}` : `전체 ${allRotItems.length}건`;
+      if (rotCountEl) {
+        rotCountEl.textContent = `진행 ${myTodayOpenRots.length + todayOpen} · 예정 ${myTomorrowRots.length + upcomingEvents.length}`;
+      }
 
       const statusPill = document.getElementById('briefingStatusPill');
       const headline = document.getElementById('briefingHeadline');
@@ -5416,112 +5627,183 @@ function doPost(e) {
       if (headline) {
         const who = u ? `${escapeHtml(u.name)}${u.role === 'admin' ? '' : '님'}` : 'DV 광고 2팀';
         if (!u) {
-          headline.innerHTML = `${who} 워크스페이스 · 로그인하면 <span class="text-dv-600 dark:text-dv-400">오늘·내일 본인 차례 로테이션</span>과 일정을 바로 확인합니다.`;
+          headline.innerHTML = `${who} 워크스페이스 · 로그인하면 <span class="text-dv-600 dark:text-dv-400">오늘·내일 로테이션과 일정</span>을 한곳에서 확인합니다.`;
         } else if (totalRemain === 0) {
-          const tmHint = myTomorrowRots.length ? ` · 내일 로테이션 예정 <span class="text-indigo-600 dark:text-indigo-400 num">${myTomorrowRots.length}건</span>` : '';
-          headline.innerHTML = `${who}, 오늘 예정된 일정과 로테이션을 <span class="text-apple-green">모두 마쳤습니다</span>${tmHint} · 다가오는 일정 <span class="text-apple-blue num">${upcomingEvents.length}건</span>.`;
+          const nextCnt = myTomorrowRots.length + upcomingEvents.length;
+          headline.innerHTML = `${who}, 오늘 예정된 일정과 로테이션을 <span class="text-apple-green">모두 마쳤습니다</span> · 다가오는 예정 <span class="text-apple-blue num">${nextCnt}건</span>.`;
         } else {
-          const tmHint = myTomorrowRots.length ? ` · 내일 예정 <span class="text-indigo-600 dark:text-indigo-400 num">${myTomorrowRots.length}건</span>` : '';
-          headline.innerHTML = `${who}, 오늘 로테이션 차례 <span class="text-dv-600 dark:text-dv-400 num">${myTodayRots.length}건</span>${tmHint} · 오늘 캘린더 일정 <span class="text-apple-blue num">${todayOpen}건</span>이 있습니다.`;
+          headline.innerHTML = `${who}, 미완료 로테이션 <span class="text-dv-600 dark:text-dv-400 num">${myTodayOpenRots.length}건</span> · 오늘 일정 <span class="text-apple-blue num">${todayOpen}건</span>${upcomingEvents.length ? ` · 다가오는 일정 <span class="text-indigo-600 dark:text-indigo-400 num">${upcomingEvents.length}건</span>` : ''}이 있습니다.`;
         }
       }
 
-      // Render Today & Tomorrow Personal Rotations on Main Briefing Tab
+      // Render Unified Personal Briefing Feed (Date-based Rotations with Done/Undo + Today/Upcoming Schedules)
       const rotListEl = document.getElementById('briefingRotationList');
       if (rotListEl) {
         if (!u) {
           rotListEl.innerHTML = `
             <div class="rounded-2xl border border-dashed border-black/[0.1] dark:border-white/12 bg-[#FAFAFC] dark:bg-white/[0.02] p-6 text-center space-y-2.5">
               <div class="text-xs font-bold text-ink-700 dark:text-zinc-200">팀원 계정으로 로그인해 주세요</div>
-              <p class="text-[11px] text-ink-400 dark:text-zinc-400">로그인하면 오늘과 내일 본인에게 배정된 로테이션만 깔끔하게 표시됩니다.</p>
+              <p class="text-[11px] text-ink-400 dark:text-zinc-400">로그인하면 오늘·내일 본인 로테이션과 다가오는 일정을 한눈에 볼 수 있습니다.</p>
               <button type="button" id="btnBriefingInlineLogin" class="btn-obsidian px-4 py-2 rounded-full text-xs font-bold cursor-pointer">팀원 로그인</button>
             </div>`;
           document.getElementById('btnBriefingInlineLogin')?.addEventListener('click', () => openLoginModal());
-        } else if (!myBriefingRots.length) {
+        } else if (!myBriefingRots.length && !todayOpenEvents.length && !upcomingEvents.length) {
           rotListEl.innerHTML = `
-            <div class="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-gradient-to-br from-[#F8FAFC] to-[#FFFFFF] dark:from-white/[0.03] dark:to-white/[0.015] p-6 text-center space-y-2">
+            <div class="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-gradient-to-br from-[#F8FAFC] to-[#FFFFFF] dark:from-white/[0.03] dark:to-white/[0.015] p-7 text-center space-y-2">
               <div class="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-apple-green mx-auto flex items-center justify-center">
                 <i data-lucide="check-circle-2" class="w-5 h-5"></i>
               </div>
-              <div class="text-[13.5px] font-extrabold text-ink-900 dark:text-white">오늘과 내일은 본인 차례 로테이션이 없습니다</div>
-              <p class="text-[11.5px] text-ink-400 dark:text-zinc-400">현재 전체 로테이션 ${allRotItems.length}건이 정상 운영 중입니다.</p>
+              <div class="text-[14px] font-extrabold text-ink-900 dark:text-white">오늘과 다가오는 로테이션 · 일정이 모두 비어 있습니다</div>
+              <p class="text-[11.5px] text-ink-400 dark:text-zinc-400">전체 로테이션 ${allRotItems.length}건이 날짜 기준 자동 순환으로 운영 중입니다.</p>
               <button type="button" id="btnBriefingEmptyGoRot" class="mt-1 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-white dark:bg-white/10 border border-black/[0.08] dark:border-white/10 text-ink-700 dark:text-zinc-200 hover:border-dv-400 transition cursor-pointer">
                 <span>전체 로테이션 관리 보기 →</span>
               </button>
             </div>`;
           document.getElementById('btnBriefingEmptyGoRot')?.addEventListener('click', () => switchTab('rotations'));
         } else {
-          rotListEl.innerHTML = myBriefingRots.map(({ r, curName, nextName, isTodayMine }) => {
+          const blocks = [];
+
+          // 1) Current-Period Personal Rotations (Done & Undo toggle, stays on same person until date rolls over)
+          myTodayRots.forEach(({ r, curName, nextName, periodLabel, nextRolloverLabel, isDone, doneInfo }) => {
             const curUser = getUserByName(curName);
-            const nextUser = getUserByName(nextName);
-            if (isTodayMine) {
-              return `
-              <div class="rounded-[22px] border border-dv-400/90 dark:border-dv-500/50 bg-gradient-to-br from-[#FFF8F1] via-[#FFFFFF] to-[#FFFDF9] dark:from-dv-500/18 dark:to-white/[0.03] p-4 space-y-3 shadow-[0_6px_22px_rgba(249,115,22,0.10)]">
+            blocks.push(`
+              <div class="rounded-[20px] border p-4 space-y-3 transition-all ${isDone ? 'border-emerald-300/80 dark:border-emerald-500/35 bg-gradient-to-br from-[#F2FDF7] to-[#FFFFFF] dark:from-emerald-500/12 dark:to-white/[0.025]' : 'border-dv-400/90 dark:border-dv-500/50 bg-gradient-to-br from-[#FFF8F1] via-[#FFFFFF] to-[#FFFDF9] dark:from-dv-500/18 dark:to-white/[0.03] shadow-[0_6px_22px_rgba(249,115,22,0.09)]'}">
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-dv-500 text-white shadow-2xs">
-                        <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>오늘 내 차례
-                      </span>
+                      ${isDone
+                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-apple-green text-white"><i data-lucide="check" class="w-3 h-3"></i>${escapeHtml(periodLabel)} 완료</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-dv-500 text-white shadow-2xs"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>${escapeHtml(periodLabel)} 내 로테이션</span>`}
                       <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${getCycleBadgeCls(r.cycleType)}">${escapeHtml(getRotationCycleLabel(r))}</span>
-                      <h4 class="text-[14px] font-extrabold text-ink-900 dark:text-white tracking-tight truncate">${escapeHtml(r.title)}</h4>
-                    </div>
-                    ${r.note ? `<p class="text-[11.5px] text-ink-500 dark:text-zinc-400 mt-1 leading-relaxed">${escapeHtml(r.note)}</p>` : ''}
-                  </div>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl bg-dv-500/[0.09] dark:bg-dv-500/20 border border-dv-400/30">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    ${renderAvatarHtml(curUser, 'w-8 h-8', 'text-xs font-extrabold text-white shadow-xs', '', curName)}
-                    <div class="min-w-0">
-                      <div class="text-[10px] font-bold text-dv-700 dark:text-dv-300 leading-none">현재 담당자</div>
-                      <div class="flex items-center gap-1.5 mt-0.5">
-                        <span class="text-[13.5px] font-extrabold text-ink-900 dark:text-white">${escapeHtml(curName)}</span>
-                        ${nextName && nextName !== curName ? `<span class="text-[11px] text-ink-500 dark:text-zinc-300">· 다음 <strong>${escapeHtml(nextName)}</strong></span>` : ''}
-                      </div>
-                    </div>
-                  </div>
-                  <button type="button" data-bf-rot-done="${escapeHtml(r.id)}" class="btn-bf-rot-done inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-extrabold bg-dv-500 hover:bg-dv-600 text-white shadow-sm transition cursor-pointer">
-                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                    <span>완료 · 다음으로</span>
-                  </button>
-                </div>
-              </div>`;
-            } else {
-              return `
-              <div class="rounded-[22px] border border-indigo-200/90 dark:border-indigo-500/35 bg-gradient-to-br from-[#F5F7FF] to-[#FFFFFF] dark:from-indigo-500/12 dark:to-white/[0.025] p-4 space-y-2.5">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-600 text-white">내일 · 다음 차례 예정</span>
-                      <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${getCycleBadgeCls(r.cycleType)}">${escapeHtml(getRotationCycleLabel(r))}</span>
-                      <h4 class="text-[13.5px] font-extrabold text-ink-900 dark:text-white tracking-tight truncate">${escapeHtml(r.title)}</h4>
+                      <h4 class="text-[14px] font-extrabold tracking-tight truncate ${isDone ? 'text-ink-500 dark:text-zinc-400 line-through' : 'text-ink-900 dark:text-white'}">${escapeHtml(r.title)}</h4>
                     </div>
                     ${r.note ? `<p class="text-[11.5px] text-ink-500 dark:text-zinc-400 mt-1">${escapeHtml(r.note)}</p>` : ''}
                   </div>
                 </div>
-                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/90 dark:bg-white/[0.04] border border-indigo-100 dark:border-white/[0.07] text-[11.5px]">
+                <div class="flex flex-wrap items-center justify-between gap-2.5 px-3 py-2 rounded-2xl ${isDone ? 'bg-emerald-500/[0.08] dark:bg-emerald-500/15 border border-emerald-300/35' : 'bg-dv-500/[0.08] dark:bg-dv-500/20 border border-dv-400/25'}">
+                  <div class="flex items-center gap-2 min-w-0 flex-wrap">
+                    ${renderAvatarHtml(curUser, 'w-7 h-7', 'text-[11px] font-extrabold text-white shadow-xs', '', curName)}
+                    <span class="text-xs font-extrabold text-ink-900 dark:text-white">${escapeHtml(curName)}</span>
+                    <span class="text-[10.5px] text-ink-500 dark:text-zinc-400">· ${isDone && doneInfo ? `${escapeHtml((doneInfo.at || '').slice(5, 16))} 완료됨` : escapeHtml(nextRolloverLabel)}</span>
+                  </div>
+                  <button type="button" data-bf-rot-done="${escapeHtml(r.id)}" class="btn-bf-rot-done inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11.5px] font-extrabold transition cursor-pointer ${isDone ? 'bg-white dark:bg-white/10 hover:bg-rose-50 dark:hover:bg-rose-500/20 text-ink-700 dark:text-zinc-200 hover:text-apple-red border border-black/[0.09] dark:border-white/15' : 'bg-dv-500 hover:bg-dv-600 text-white shadow-xs'}">
+                    <i data-lucide="${isDone ? 'rotate-ccw' : 'check'}" class="w-3.5 h-3.5"></i>
+                    <span>${isDone ? '완료 취소' : `${escapeHtml(periodLabel)} 완료`}</span>
+                  </button>
+                </div>
+              </div>
+            `);
+          });
+
+          // 2) Today's Open Calendar Schedules (Integrated!)
+          if (todayOpenEvents.length) {
+            blocks.push(`
+              <div class="rounded-[20px] border border-blue-200/80 dark:border-blue-500/30 bg-gradient-to-br from-[#F4F8FF] to-[#FFFFFF] dark:from-blue-500/10 dark:to-white/[0.025] p-3.5 space-y-2">
+                <div class="flex items-center justify-between px-1">
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-apple-blue">
+                    <span class="w-1.5 h-1.5 rounded-full bg-apple-blue"></span>오늘 진행 일정 (${todayOpenEvents.length}건)
+                  </span>
+                  <span class="text-[10.5px] text-ink-400">체크 시 즉시 완료</span>
+                </div>
+                <div class="space-y-1.5">
+                  ${todayOpenEvents.map(ev => {
+                    const au = getUserByName(ev.assignee);
+                    return `
+                      <div class="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-white dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.07] hover:border-blue-300 transition">
+                        <button type="button" data-bf-feed-ev="${escapeHtml(ev.id)}" class="btn-bf-feed-ev flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer">
+                          <span class="w-4 h-4 rounded-full border-2 border-apple-blue/60 hover:bg-blue-50 shrink-0"></span>
+                          <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                              <span class="px-1.5 py-0.5 rounded text-[9.5px] font-extrabold bg-blue-50 dark:bg-blue-500/20 text-apple-blue">${escapeHtml(ev.category || '일정')}</span>
+                              <span class="text-[12.5px] font-extrabold text-ink-900 dark:text-white truncate">${escapeHtml(ev.title)}</span>
+                            </div>
+                            ${ev.memo ? `<div class="text-[11px] text-ink-400 dark:text-zinc-400 truncate mt-0.5">${escapeHtml(ev.memo)}</div>` : ''}
+                          </div>
+                        </button>
+                        <div class="inline-flex items-center gap-1.5 shrink-0">
+                          ${renderAvatarHtml(au, 'w-5 h-5', 'text-[9px] font-bold text-white', '', ev.assignee)}
+                          <span class="text-[11px] font-bold text-ink-600 dark:text-zinc-300">${escapeHtml(ev.assignee || '전체')}</span>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `);
+          }
+
+          // 3) Tomorrow / Next-Cycle Personal Rotations
+          myTomorrowRots.forEach(({ r, curName, nextName, nextRolloverLabel, tomorrowTag }) => {
+            const curUser = getUserByName(curName);
+            const nextUser = getUserByName(nextName);
+            blocks.push(`
+              <div class="rounded-[20px] border border-indigo-200/90 dark:border-indigo-500/35 bg-gradient-to-br from-[#F5F7FF] to-[#FFFFFF] dark:from-indigo-500/12 dark:to-white/[0.025] p-3.5 space-y-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-600 text-white">${escapeHtml(tomorrowTag)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${getCycleBadgeCls(r.cycleType)}">${escapeHtml(getRotationCycleLabel(r))}</span>
+                  <h4 class="text-[13px] font-extrabold text-ink-900 dark:text-white truncate">${escapeHtml(r.title)}</h4>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white/90 dark:bg-white/[0.04] border border-indigo-100 dark:border-white/[0.07] text-[11px]">
                   <span class="inline-flex items-center gap-1.5 text-ink-500 dark:text-zinc-400">
-                    <span>현재</span>
-                    ${renderAvatarHtml(curUser, 'w-5 h-5', 'text-[9px] font-bold text-white', '', curName)}
-                    <strong class="text-ink-800 dark:text-zinc-200">${escapeHtml(curName)}</strong>
+                    <span>현재</span>${renderAvatarHtml(curUser, 'w-4 h-4', 'text-[8.5px] font-bold text-white', '', curName)}<strong class="text-ink-800 dark:text-zinc-200">${escapeHtml(curName)}</strong>
                   </span>
                   <span class="inline-flex items-center gap-1.5 text-indigo-700 dark:text-indigo-300 font-extrabold">
-                    <span>→ 다음 내 차례</span>
-                    ${renderAvatarHtml(nextUser, 'w-5 h-5', 'text-[9px] font-bold text-white', '', nextName)}
+                    <span>${escapeHtml(nextRolloverLabel)}</span>
+                    ${renderAvatarHtml(nextUser, 'w-4 h-4', 'text-[8.5px] font-bold text-white', '', nextName)}
                   </span>
                 </div>
-              </div>`;
-            }
-          }).join('');
+              </div>
+            `);
+          });
+
+          // 4) Upcoming Schedules (D-1 ~ Future)
+          if (upcomingEvents.length) {
+            blocks.push(`
+              <div class="rounded-[20px] border border-black/[0.07] dark:border-white/[0.08] bg-[#FAFAFC] dark:bg-white/[0.025] p-3.5 space-y-2">
+                <div class="flex items-center justify-between px-1">
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-ink-700 dark:text-zinc-200">
+                    <i data-lucide="clock-3" class="w-3.5 h-3.5 text-indigo-500"></i>다가오는 일정 (${upcomingEvents.length}건)
+                  </span>
+                  <span class="text-[10.5px] text-ink-400">가까운 순</span>
+                </div>
+                <div class="space-y-1.5">
+                  ${upcomingEvents.slice(0, 5).map(ev => {
+                    const dLbl = calcDDayLabel(ev.date);
+                    const au = getUserByName(ev.assignee);
+                    return `
+                      <div class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-white dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07]">
+                        <button type="button" data-bf-feed-ev="${escapeHtml(ev.id)}" class="btn-bf-feed-ev flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer">
+                          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold num shrink-0 ${dLbl === '내일' ? 'bg-indigo-100 dark:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300' : 'bg-ink-100 dark:bg-white/10 text-ink-600 dark:text-zinc-300'}">${escapeHtml(dLbl)}</span>
+                          <span class="text-[10.5px] font-bold text-ink-400 num shrink-0">${escapeHtml(ev.date.slice(5))}</span>
+                          <span class="text-xs font-bold text-ink-900 dark:text-white truncate">${escapeHtml(ev.title)}</span>
+                        </button>
+                        <div class="inline-flex items-center gap-1 shrink-0">
+                          ${renderAvatarHtml(au, 'w-4 h-4', 'text-[8.5px] font-bold text-white', '', ev.assignee)}
+                          <span class="text-[10.5px] font-semibold text-ink-500 dark:text-zinc-400">${escapeHtml(ev.assignee || '전체')}</span>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `);
+          }
+
+          rotListEl.innerHTML = blocks.join('');
+
           rotListEl.querySelectorAll('.btn-bf-rot-done').forEach(btn => btn.addEventListener('click', () => requireLoginOrRun(() => {
-            const target = teamState.rotations.find(x => x.id === btn.dataset.bfRotDone);
-            if (!target || !target.members.length) return;
-            target.currentIndex = (target.currentIndex + 1) % target.members.length;
-            target.lastDoneBy = teamState.currentUser.name;
-            target.lastDoneAt = nowStamp();
-            pushTeamToSheet('team_save_rotations', { rotations: teamState.rotations });
+            toggleRotationPeriodDone(btn.dataset.bfRotDone);
+          })));
+
+          rotListEl.querySelectorAll('.btn-bf-feed-ev').forEach(btn => btn.addEventListener('click', () => requireLoginOrRun(() => {
+            const ev = teamState.events.find(x => x.id === btn.dataset.bfFeedEv);
+            if (!ev) return;
+            ev.isDone = !ev.isDone;
+            ev.doneBy = ev.isDone ? teamState.currentUser.name : '';
+            ev.doneAt = ev.isDone ? nowStamp() : '';
+            pushTeamToSheet('team_save_calendar', { events: teamState.events });
             renderTeamView();
-            showToast(`'${target.title}' 완료! 다음 순번은 ${target.members[target.currentIndex]}님입니다.`);
+            showToast(ev.isDone ? `'${ev.title}' 일정을 완료했습니다.` : `'${ev.title}' 일정을 미완료로 되돌렸습니다.`);
           })));
         }
       }
@@ -5534,79 +5816,122 @@ function doPost(e) {
       if (window.lucide) lucide.createIcons();
     }
 
-    // ---- DEDICATED ROTATION MANAGEMENT TAB (#panel-rotations) ----
+    // ---- FLAGSHIP ROTATION MANAGEMENT TAB (#panel-rotations) ----
+    let rotMgmtFilter = 'ALL';
     function renderRotationManagementTab() {
       const grid = document.getElementById('rotationMgmtGrid');
       const badge = document.getElementById('rotMgmtStatsBadge');
-      if (badge) badge.textContent = `총 ${teamState.rotations.length}개 운영 중`;
+      const u = teamState.currentUser;
+      const myCount = u ? teamState.rotations.filter(r => getRotationScheduleState(r, TODAY_ISO).curName === u.name).length : 0;
+      const uniqueMembers = new Set();
+      teamState.rotations.forEach(r => (r.members || []).forEach(m => uniqueMembers.add(m)));
+
+      if (badge) badge.textContent = `총 ${teamState.rotations.length}개 · 날짜 기준 자동 순환`;
+      const kTot = document.getElementById('rotKpiTotal');
+      const kMin = document.getElementById('rotKpiMine');
+      const kMem = document.getElementById('rotKpiMembers');
+      if (kTot) kTot.textContent = `${teamState.rotations.length}개`;
+      if (kMin) kMin.textContent = `${myCount}건`;
+      if (kMem) kMem.textContent = `${uniqueMembers.size}명`;
+
       if (!grid) return;
 
-      if (!teamState.rotations.length) {
-        grid.innerHTML = `<div class="lg:col-span-2 py-14 rounded-2xl border border-dashed border-black/[0.1] dark:border-white/12 text-center space-y-2">
-          <div class="text-sm font-extrabold text-ink-700 dark:text-zinc-200">등록된 로테이션이 없습니다</div>
+      const filtered = teamState.rotations
+        .map((r, origIdx) => ({ r, origIdx, st: getRotationScheduleState(r, TODAY_ISO) }))
+        .filter(({ r, st }) => {
+          if (rotMgmtFilter === 'MINE') return Boolean(u && st.curName === u.name);
+          if (rotMgmtFilter === 'DAILY') return r.cycleType === '매일';
+          if (rotMgmtFilter === 'PERIODIC') return r.cycleType !== '매일';
+          return true;
+        });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="xl:col-span-2 py-16 rounded-[24px] border border-dashed border-black/[0.1] dark:border-white/12 bg-white/80 dark:bg-white/[0.02] text-center space-y-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-dv-50 dark:bg-dv-500/15 text-dv-500 mx-auto flex items-center justify-center"><i data-lucide="repeat" class="w-5 h-5"></i></div>
+          <div class="text-sm font-extrabold text-ink-800 dark:text-zinc-100">${teamState.rotations.length ? '선택한 필터에 해당하는 로테이션이 없습니다' : '등록된 로테이션이 없습니다'}</div>
           <p class="text-xs text-ink-400">우측 상단 <strong>새 로테이션 만들기</strong> 버튼으로 팀 순번을 추가해 보세요.</p>
         </div>`;
         return;
       }
 
-      const u = teamState.currentUser;
-      grid.innerHTML = teamState.rotations.map((r, rIdx) => {
+      grid.innerHTML = filtered.map(({ r, origIdx, st }) => {
         const len = Math.max(1, r.members.length);
-        const curIdx = ((r.currentIndex % len) + len) % len;
-        const curName = r.members[curIdx] || '미지정';
-        const nextName = r.members[(curIdx + 1) % len] || '';
+        const { curIdx, nextIdx, curName, nextName, periodLabel, nextRolloverLabel, isDone, doneInfo } = st;
         const curUser = getUserByName(curName);
+        const nextUser = getUserByName(nextName);
         const isMine = Boolean(u && curName === u.name);
 
         return `
-          <div class="rounded-[22px] border p-4 sm:p-5 space-y-3.5 transition-all ${isMine ? 'border-dv-400/90 bg-gradient-to-br from-[#FFF9F2] to-[#FFFFFF] dark:from-dv-500/15 dark:to-white/[0.03] dark:border-dv-500/50 shadow-[0_6px_20px_rgba(249,115,22,0.08)]' : 'border-black/[0.07] dark:border-white/[0.09] bg-white dark:bg-white/[0.03] shadow-[0_2px_12px_rgba(15,23,42,0.03)]'}">
-            <!-- Header & Action Controls -->
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${getCycleBadgeCls(r.cycleType)}">${escapeHtml(getRotationCycleLabel(r))}</span>
-                  ${isMine ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-dv-500 text-white">내 차례</span>' : ''}
-                  <h4 class="text-[14.5px] font-extrabold text-ink-900 dark:text-white tracking-tight truncate">${escapeHtml(r.title)}</h4>
-                </div>
-                ${r.note ? `<p class="text-xs text-ink-500 dark:text-zinc-400 mt-1 leading-relaxed">${escapeHtml(r.note)}</p>` : ''}
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-rm-up="${rIdx}" ${rIdx === 0 ? 'disabled' : ''} title="위로 이동" class="btn-rm-up w-7 h-7 rounded-lg border border-black/[0.07] dark:border-white/10 text-ink-500 hover:text-ink-900 dark:hover:text-white disabled:opacity-30 flex items-center justify-center cursor-pointer"><i data-lucide="arrow-up" class="w-3.5 h-3.5"></i></button>
-                <button type="button" data-rm-down="${rIdx}" ${rIdx === teamState.rotations.length - 1 ? 'disabled' : ''} title="아래로 이동" class="btn-rm-down w-7 h-7 rounded-lg border border-black/[0.07] dark:border-white/10 text-ink-500 hover:text-ink-900 dark:hover:text-white disabled:opacity-30 flex items-center justify-center cursor-pointer"><i data-lucide="arrow-down" class="w-3.5 h-3.5"></i></button>
-                <button type="button" data-rm-edit="${escapeHtml(r.id)}" title="편집" class="btn-rm-edit px-2.5 h-7 rounded-lg border border-black/[0.07] dark:border-white/10 text-[11px] font-bold text-ink-700 dark:text-zinc-200 hover:bg-ink-50 dark:hover:bg-white/10 inline-flex items-center gap-1 cursor-pointer"><i data-lucide="pencil" class="w-3 h-3"></i><span>편집</span></button>
-                <button type="button" data-rm-del="${escapeHtml(r.id)}" title="삭제" class="btn-rm-del w-7 h-7 rounded-lg border border-rose-200/70 dark:border-rose-500/25 text-apple-red hover:bg-rose-50 dark:hover:bg-rose-500/15 flex items-center justify-center cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-              </div>
-            </div>
+          <div class="relative rounded-[24px] border overflow-hidden transition-all ${isDone ? 'border-emerald-300/80 dark:border-emerald-500/35 bg-white dark:bg-[#18181D] shadow-[0_6px_22px_-10px_rgba(22,163,74,0.14)]' : (isMine ? 'border-dv-400/90 dark:border-dv-500/50 bg-white dark:bg-[#1C1C22] shadow-[0_12px_32px_-12px_rgba(249,115,22,0.22)]' : 'border-black/[0.075] dark:border-white/[0.09] bg-white dark:bg-[#18181D] shadow-[0_6px_22px_-10px_rgba(15,23,42,0.08)] hover:border-black/[0.14] dark:hover:border-white/[0.16]')}">
+            <!-- Top Accent Bar -->
+            <div class="h-1 w-full ${isDone ? 'bg-gradient-to-r from-emerald-500 via-emerald-400 to-transparent' : (isMine ? 'bg-gradient-to-r from-dv-500 via-amber-400 to-dv-500' : 'bg-gradient-to-r from-ink-200 via-ink-100 to-transparent dark:from-white/15 dark:to-transparent')}"></div>
 
-            <!-- Current Turn Spotlight -->
-            <div class="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl bg-[#F6F6F8] dark:bg-white/[0.045] border border-black/[0.04] dark:border-white/[0.06]">
-              <div class="flex items-center gap-2.5 min-w-0">
-                ${renderAvatarHtml(curUser, 'w-9 h-9', 'text-xs font-extrabold text-white shadow-xs', '', curName)}
-                <div class="min-w-0">
-                  <div class="text-[10px] font-bold text-ink-400 dark:text-zinc-400 leading-none">현재 차례</div>
-                  <div class="flex items-center gap-1.5 mt-0.5">
-                    <span class="text-sm font-extrabold text-ink-900 dark:text-white">${escapeHtml(curName)}</span>
-                    ${nextName && nextName !== curName ? `<span class="text-[11px] text-ink-400">· 다음 <strong class="text-ink-700 dark:text-zinc-200">${escapeHtml(nextName)}</strong></span>` : ''}
+            <div class="p-5 space-y-4">
+              <!-- Card Header & Compact Icon Toolbar -->
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold border ${getCycleBadgeCls(r.cycleType)}">${escapeHtml(getRotationCycleLabel(r))}</span>
+                    ${isDone
+                      ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-emerald-50 dark:bg-emerald-500/20 text-apple-green dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30"><i data-lucide="check" class="w-3 h-3"></i>${escapeHtml(periodLabel)} 완료</span>`
+                      : (isMine ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-dv-500 text-white"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>내 차례</span>' : '')}
+                    <span class="text-[11px] font-bold text-ink-400 num">${len}명 순환</span>
+                  </div>
+                  <h4 class="text-[16px] font-extrabold text-ink-900 dark:text-white tracking-tight">${escapeHtml(r.title)}</h4>
+                  ${r.note ? `<p class="text-xs text-ink-500 dark:text-zinc-400 leading-relaxed">${escapeHtml(r.note)}</p>` : ''}
+                </div>
+
+                <div class="inline-flex items-center gap-0.5 p-1 rounded-xl bg-[#F4F4F6] dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.07] shrink-0">
+                  <button type="button" data-rm-up="${origIdx}" ${origIdx === 0 ? 'disabled' : ''} title="위로 이동" class="btn-rm-up w-7 h-7 rounded-lg text-ink-500 hover:text-ink-900 hover:bg-white dark:hover:bg-white/10 disabled:opacity-30 flex items-center justify-center transition cursor-pointer"><i data-lucide="chevron-up" class="w-3.5 h-3.5"></i></button>
+                  <button type="button" data-rm-down="${origIdx}" ${origIdx === teamState.rotations.length - 1 ? 'disabled' : ''} title="아래로 이동" class="btn-rm-down w-7 h-7 rounded-lg text-ink-500 hover:text-ink-900 hover:bg-white dark:hover:bg-white/10 disabled:opacity-30 flex items-center justify-center transition cursor-pointer"><i data-lucide="chevron-down" class="w-3.5 h-3.5"></i></button>
+                  <span class="w-px h-4 bg-black/[0.08] dark:bg-white/10 mx-0.5"></span>
+                  <button type="button" data-rm-edit="${escapeHtml(r.id)}" title="편집" class="btn-rm-edit w-7 h-7 rounded-lg text-ink-600 dark:text-zinc-300 hover:text-ink-900 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center transition cursor-pointer"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                  <button type="button" data-rm-del="${escapeHtml(r.id)}" title="삭제" class="btn-rm-del w-7 h-7 rounded-lg text-apple-red hover:bg-rose-50 dark:hover:bg-rose-500/20 flex items-center justify-center transition cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+
+              <!-- Hero Current Turn Stage (Date-Driven, Done/Undo Toggle) -->
+              <div class="rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 ${isDone ? 'bg-emerald-50/70 dark:bg-emerald-500/12 border border-emerald-200/80 dark:border-emerald-500/30' : (isMine ? 'bg-gradient-to-r from-[#FFF7ED] to-[#FFFBEB] dark:from-dv-500/20 dark:to-amber-500/10 border border-dv-300/70 dark:border-dv-500/35' : 'bg-[#F7F7F9] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07]')}">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${renderAvatarHtml(curUser, 'w-11 h-11', 'text-sm font-extrabold text-white shadow-sm ring-2 ring-white dark:ring-[#18181D]', '', curName)}
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider ${isDone ? 'text-apple-green dark:text-emerald-300' : (isMine ? 'text-dv-600 dark:text-dv-300' : 'text-ink-400')}">${escapeHtml(periodLabel)} 담당자${isDone ? ' · 완료됨' : ''}</div>
+                    <div class="text-[15px] font-extrabold text-ink-900 dark:text-white leading-tight mt-0.5">${escapeHtml(curName)}</div>
+                    <div class="inline-flex items-center gap-1 text-[11px] text-ink-500 dark:text-zinc-400 mt-0.5 flex-wrap">
+                      <span>${escapeHtml(nextRolloverLabel)}</span>
+                      ${nextName && nextName !== curName ? `<span>· 다음</span> ${renderAvatarHtml(nextUser, 'w-4 h-4', 'text-[8px] font-bold text-white', '', nextName)} <strong class="text-ink-700 dark:text-zinc-200">${escapeHtml(nextName)}</strong>` : ''}
+                    </div>
                   </div>
                 </div>
+                <button type="button" data-rm-done="${escapeHtml(r.id)}" class="btn-rm-done inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-extrabold shadow-xs transition cursor-pointer ${isDone ? 'bg-white dark:bg-white/10 hover:bg-rose-50 dark:hover:bg-rose-500/20 text-ink-700 dark:text-zinc-200 hover:text-apple-red border border-black/[0.1] dark:border-white/15' : (isMine ? 'bg-dv-500 hover:bg-dv-600 text-white' : 'btn-obsidian')}">
+                  <i data-lucide="${isDone ? 'rotate-ccw' : 'check'}" class="w-3.5 h-3.5"></i>
+                  <span>${isDone ? '완료 취소' : `${escapeHtml(periodLabel)} 완료`}</span>
+                </button>
               </div>
-              <button type="button" data-rm-done="${escapeHtml(r.id)}" class="btn-rm-done inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${isMine ? 'bg-dv-500 hover:bg-dv-600 text-white' : 'bg-[#141416] hover:bg-black dark:bg-white dark:text-[#141416] text-white'}">
-                <i data-lucide="check" class="w-3.5 h-3.5"></i><span>완료 · 다음으로</span>
-              </button>
-            </div>
 
-            <!-- Interactive Order Strip (Click any member to set as current turn) -->
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between text-[10.5px] text-ink-400 dark:text-zinc-400">
-                <span>순서 <span class="text-ink-300">(멤버 클릭 시 현재 차례 즉시 변경)</span></span>
-                ${r.lastDoneAt ? `<span class="num">최근 완료: ${escapeHtml(r.lastDoneBy || '')} · ${escapeHtml((r.lastDoneAt || '').slice(5, 16))}</span>` : ''}
-              </div>
-              <div class="flex items-center flex-wrap gap-1.5">
-                ${r.members.map((m, mIdx) => {
-                  const active = mIdx === curIdx;
-                  const mu = getUserByName(m);
-                  return `<button type="button" data-rm-setturn="${escapeHtml(r.id)}" data-rm-midx="${mIdx}" class="btn-rm-setturn inline-flex items-center gap-1 pl-1 pr-2.5 py-1 rounded-full text-[11px] transition cursor-pointer ${active ? 'bg-ink-900 dark:bg-dv-500 text-white font-extrabold shadow-xs ring-2 ring-dv-400/30' : 'bg-white dark:bg-white/[0.05] border border-black/[0.08] dark:border-white/[0.08] text-ink-700 dark:text-zinc-200 font-semibold hover:border-dv-400'}">${renderAvatarHtml(mu, 'w-4 h-4', 'text-[8.5px] font-extrabold text-white', '', m)}<span>${mIdx + 1}. ${escapeHtml(m)}</span></button>`;
-                }).join('')}
+              <!-- Connected Visual Queue Track -->
+              <div class="space-y-2 pt-0.5">
+                <div class="flex items-center justify-between text-[10.5px] text-ink-400 dark:text-zinc-400">
+                  <span class="font-bold">순환 대기열 <span class="font-normal text-ink-300 dark:text-zinc-500">· 멤버 클릭 시 오늘 기준 담당자 수동 지정</span></span>
+                  ${doneInfo ? `<span class="num text-[10px] text-apple-green font-bold">✓ ${escapeHtml(doneInfo.by || '')} · ${escapeHtml((doneInfo.at || '').slice(5, 16))}</span>` : (r.lastDoneAt ? `<span class="num text-[10px]">최근 ${escapeHtml(r.lastDoneBy || '')} · ${escapeHtml((r.lastDoneAt || '').slice(5, 16))}</span>` : '')}
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                  ${r.members.map((m, mIdx) => {
+                    const active = mIdx === curIdx;
+                    const isNext = len > 1 && mIdx === nextIdx;
+                    const mu = getUserByName(m);
+                    return `
+                      <button type="button" data-rm-setturn="${escapeHtml(r.id)}" data-rm-midx="${mIdx}" class="btn-rm-setturn flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl text-[11.5px] border transition cursor-pointer ${active ? 'bg-[#141416] dark:bg-dv-500 text-white border-transparent font-extrabold shadow-xs' : (isNext ? 'bg-indigo-50/70 dark:bg-indigo-500/15 border-indigo-200/80 dark:border-indigo-500/30 text-indigo-800 dark:text-indigo-200 font-bold hover:border-indigo-400' : 'bg-[#FAFAFC] dark:bg-white/[0.03] border-black/[0.06] dark:border-white/[0.07] text-ink-700 dark:text-zinc-200 font-semibold hover:border-dv-400')}">
+                        <span class="flex items-center gap-1.5 min-w-0">
+                          <span class="text-[10px] num opacity-60">${mIdx + 1}</span>
+                          ${renderAvatarHtml(mu, 'w-5 h-5', 'text-[9px] font-extrabold text-white', '', m)}
+                          <span class="truncate">${escapeHtml(m)}</span>
+                        </span>
+                        ${active ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-white/20 text-white shrink-0">NOW</span>' : (isNext ? '<span class="text-[9px] text-indigo-600 dark:text-indigo-300 font-extrabold shrink-0">다음</span>' : '')}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
               </div>
             </div>
           </div>
@@ -5642,23 +5967,17 @@ function doPost(e) {
         });
       })));
       grid.querySelectorAll('.btn-rm-done').forEach(btn => btn.addEventListener('click', () => requireLoginOrRun(() => {
-        const target = teamState.rotations.find(x => x.id === btn.dataset.rmDone);
-        if (!target || !target.members.length) return;
-        target.currentIndex = (target.currentIndex + 1) % target.members.length;
-        target.lastDoneBy = teamState.currentUser.name;
-        target.lastDoneAt = nowStamp();
-        pushTeamToSheet('team_save_rotations', { rotations: teamState.rotations });
-        renderTeamView();
-        showToast(`'${target.title}' 완료! 다음 순번은 ${target.members[target.currentIndex]}님입니다.`);
+        toggleRotationPeriodDone(btn.dataset.rmDone);
       })));
       grid.querySelectorAll('.btn-rm-setturn').forEach(btn => btn.addEventListener('click', () => requireLoginOrRun(() => {
         const target = teamState.rotations.find(x => x.id === btn.dataset.rmSetturn);
         const mIdx = Number(btn.dataset.rmMidx);
         if (!target || isNaN(mIdx)) return;
         target.currentIndex = mIdx;
+        target.anchorDate = TODAY_ISO;
         pushTeamToSheet('team_save_rotations', { rotations: teamState.rotations });
         renderTeamView();
-        showToast(`'${target.title}' 현재 차례를 ${target.members[mIdx]}님으로 변경했습니다.`);
+        showToast(`'${target.title}' 현재 주기 담당자를 ${target.members[mIdx]}님으로 지정했습니다.`);
       })));
     }
 
@@ -5667,7 +5986,7 @@ function doPost(e) {
       renderOverviewTeamHub();
       const u = teamState.currentUser;
       const myOpenEvents = u ? teamState.events.filter(e => !e.isDone && e.assignee === u.name) : [];
-      const myTurns = u ? teamState.rotations.filter(r => r.members[r.currentIndex % Math.max(1, r.members.length)] === u.name) : [];
+      const myTurns = u ? teamState.rotations.filter(r => { const st = getRotationScheduleState(r, TODAY_ISO); return st.curName === u.name && !st.isDone; }) : [];
       const totalOpen = teamState.events.filter(e => !e.isDone).length;
 
       document.getElementById('teamBriefingBar').innerHTML = `
@@ -5710,9 +6029,10 @@ function doPost(e) {
       } else {
         rotList.innerHTML = teamState.rotations.map(r => {
           const len = Math.max(1, r.members.length);
-          const curIdx = ((r.currentIndex % len) + len) % len;
-          const curName = r.members[curIdx] || '미지정';
-          const isMine = u && curName === u.name;
+          const _rst = getRotationScheduleState(r, TODAY_ISO);
+          const curIdx = _rst.curIdx;
+          const curName = _rst.curName;
+          const isMine = u && curName === u.name && !_rst.isDone;
           return `
             <div class="sub-surface rounded-2xl border p-3.5 space-y-2.5 ${isMine ? 'border-dv-400 bg-dv-50/55 dark:bg-dv-500/10' : 'border-black/[0.06] dark:border-white/[0.08] bg-ink-50/55 dark:bg-white/[0.025]'}">
               <div class="flex items-start justify-between gap-2">
@@ -5750,16 +6070,7 @@ function doPost(e) {
         }).join('');
         rotList.querySelectorAll('.btn-rot-next').forEach(btn => btn.addEventListener('click', () => {
           requireLoginOrRun(() => {
-            const rot = teamState.rotations.find(x => x.id === btn.dataset.rotNext);
-            if (!rot || !rot.members.length) return;
-            const prevName = rot.members[rot.currentIndex % rot.members.length];
-            rot.currentIndex = (rot.currentIndex + 1) % rot.members.length;
-            rot.lastDoneBy = teamState.currentUser.name;
-            rot.lastDoneAt = nowStamp();
-            const nextName = rot.members[rot.currentIndex];
-            pushTeamToSheet('team_save_rotations', { rotations: teamState.rotations });
-            renderTeamView();
-            showToast(`${rot.title}: ${prevName} 완료 → 다음 차례 ${nextName}`);
+            toggleRotationPeriodDone(btn.dataset.rotNext);
           });
         }));
         rotList.querySelectorAll('.btn-rot-edit').forEach(btn => btn.addEventListener('click', () => {
@@ -6170,6 +6481,16 @@ function doPost(e) {
       document.getElementById('btnBriefingToTeam')?.addEventListener('click', () => switchTab('team'));
       document.getElementById('btnBriefingToOverview')?.addEventListener('click', () => switchTab('overview'));
       document.getElementById('btnRotTabAdd')?.addEventListener('click', () => requireLoginOrRun(() => openRotationModal(null)));
+      document.querySelectorAll('.rot-filter-btn').forEach(btn => btn.addEventListener('click', () => {
+        rotMgmtFilter = btn.dataset.rotFilter || 'ALL';
+        document.querySelectorAll('.rot-filter-btn').forEach(b => {
+          const on = b.dataset.rotFilter === rotMgmtFilter;
+          b.classList.toggle('seg-active', on);
+          b.classList.toggle('seg-inactive', !on);
+        });
+        renderRotationManagementTab();
+        if (window.lucide) lucide.createIcons();
+      }));
 
       // Picker studio controls
       document.querySelectorAll('.picker-mode-btn').forEach(btn => btn.addEventListener('click', () => setPickerMode(btn.dataset.pickerMode)));
@@ -6243,24 +6564,11 @@ function doPost(e) {
         teamState.rouletteExcluded.clear();
         renderRoulettePanel();
       });
-      document.getElementById('btnRouletteToCal')?.addEventListener('click', () => requireLoginOrRun(() => {
-        const w = teamState.rouletteLastWinner;
-        if (!w) return;
-        teamState.events.push({
-          id: 'ev_' + Date.now(),
-          date: TODAY_ISO,
-          title: `[룰렛] ${w.task}`,
-          category: '모니터링',
-          assignee: w.winner,
-          isDone: false,
-          doneBy: '',
-          doneAt: '',
-          memo: `룰렛 추첨 (${teamState.currentUser.name} 실행)`
-        });
-        pushTeamToSheet('team_save_calendar', { events: teamState.events });
-        renderTeamView();
-        showToast(`${w.winner}님 오늘 캘린더 일정으로 등록했습니다.`);
-      }));
+      document.getElementById('btnRouletteToCal')?.addEventListener('click', () => {
+        teamState.bfCalDate = TODAY_ISO;
+        teamState.bfCalShowAll = false;
+        switchTab('briefing');
+      });
 
       document.getElementById('btnBfCalPrev')?.addEventListener('click', () => {
         teamState.calMonth--; if (teamState.calMonth < 0) { teamState.calMonth = 11; teamState.calYear--; }
@@ -6408,7 +6716,7 @@ function doPost(e) {
             target.currentIndex = target.currentIndex % members.length;
           }
         } else {
-          teamState.rotations.push({ id: 'rot_' + Date.now(), title, note, cycleType, customCycle, members, currentIndex: 0, lastDoneBy: '', lastDoneAt: '' });
+          teamState.rotations.push({ id: 'rot_' + Date.now(), title, note, cycleType, customCycle, members, currentIndex: 0, anchorDate: TODAY_ISO, completedPeriods: {}, lastDoneBy: '', lastDoneAt: '' });
         }
         pushTeamToSheet('team_save_rotations', { rotations: teamState.rotations });
         closeRot();
@@ -6621,29 +6929,48 @@ function doPost(e) {
 
     function captureMyTurnSnapshot() {
       const u = teamState.currentUser;
-      if (!u) return { rotIds: new Set(), evIds: new Set() };
+      const topPickKey = teamState.rouletteHistory.length
+        ? (teamState.rouletteHistory[0].id || `${teamState.rouletteHistory[0].winner}_${teamState.rouletteHistory[0].at}`)
+        : '';
+      if (!u) return { rotIds: new Set(), evIds: new Set(), topPickKey };
       const rotIds = new Set(
         teamState.rotations
-          .filter(r => r.members.length && r.members[((r.currentIndex % r.members.length) + r.members.length) % r.members.length] === u.name)
+          .filter(r => { const st = getRotationScheduleState(r, TODAY_ISO); return st.curName === u.name && !st.isDone; })
           .map(r => r.id)
       );
       const evIds = new Set(teamState.events.filter(e => !e.isDone && e.assignee === u.name).map(e => e.id));
-      return { rotIds, evIds };
+      return { rotIds, evIds, topPickKey };
     }
 
     function checkRealtimeTurnNotifications(prevSnap, updatedBy) {
+      // 1) Broadcast Picker Winner Alert to ALL connected users (regardless of who won!)
+      const latestPick = teamState.rouletteHistory.length ? teamState.rouletteHistory[0] : null;
+      const nextPickKey = latestPick ? (latestPick.id || `${latestPick.winner}_${latestPick.at}`) : '';
+      if (latestPick && nextPickKey && nextPickKey !== prevSnap.topPickKey) {
+        playPickerSfx('win');
+        sendDesktopNotification(
+          `[DV 광고 2팀] 당첨 알림: ${latestPick.winner}님!`,
+          `${latestPick.task} · 오늘 팀 캘린더에 자동 등록되었습니다.`,
+          'dv_pick_' + nextPickKey
+        );
+        return;
+      }
+
+      // 2) Personal Rotation Turn or Assigned Event Notification
       const u = teamState.currentUser;
       if (!u || (updatedBy && updatedBy === u.name)) return;
       const nextSnap = captureMyTurnSnapshot();
       const newRots = teamState.rotations.filter(r => nextSnap.rotIds.has(r.id) && !prevSnap.rotIds.has(r.id));
       const newEvs = teamState.events.filter(e => nextSnap.evIds.has(e.id) && !prevSnap.evIds.has(e.id));
       if (newRots.length) {
+        playPickerSfx('win');
         sendDesktopNotification(
           `[DV 광고 2팀] ${u.name}님 로테이션 차례입니다!`,
           `${newRots.map(r => r.title).join(', ')} 차례가 배정되었습니다.`,
           'dv_turn_' + newRots[0].id
         );
       } else if (newEvs.length) {
+        playPickerSfx('tick');
         sendDesktopNotification(
           `[DV 광고 2팀] ${u.name}님에게 새 일정이 배정되었습니다`,
           `${newEvs[0].date} · ${newEvs[0].title}`,
@@ -6656,7 +6983,7 @@ function doPost(e) {
       if (!u) return;
       const dedupeKey = `dv_krd_notified_${TODAY_ISO}_${u.id}`;
       try { if (localStorage.getItem(dedupeKey) === '1') return; } catch (e) {}
-      const myRots = teamState.rotations.filter(r => r.members.length && r.members[((r.currentIndex % r.members.length) + r.members.length) % r.members.length] === u.name);
+      const myRots = teamState.rotations.filter(r => { const st = getRotationScheduleState(r, TODAY_ISO); return st.curName === u.name && !st.isDone; });
       const myTodayEvs = teamState.events.filter(e => e.date === TODAY_ISO && !e.isDone && e.assignee === u.name);
       if (myRots.length || myTodayEvs.length) {
         const parts = [];
@@ -6675,7 +7002,11 @@ function doPost(e) {
 
     function downloadStandaloneHtmlApp() {
       try {
+        const modal = document.getElementById('installAppModal');
+        const wasOpen = modal && !modal.classList.contains('hidden');
+        if (wasOpen) modal.classList.add('hidden');
         const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        if (wasOpen) modal.classList.remove('hidden');
         const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -6684,9 +7015,49 @@ function doPost(e) {
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-        showToast('DV_광고2팀_스튜디오.html 파일을 저장했습니다. Chrome/Edge로 열어 앱으로 설치하세요.');
+        showToast('1단계 완료: DV_광고2팀_스튜디오.html 저장됨! 2단계 실행기도 함께 저장하세요.');
       } catch (e) {
         showToast('파일 저장에 실패했습니다.');
+      }
+    }
+
+    function downloadWindowsAppLauncher() {
+      try {
+        const bat = [
+          '@echo off',
+          'chcp 65001 >nul',
+          'set "APP=%~dp0DV_광고2팀_스튜디오.html"',
+          'if not exist "%APP%" (',
+          '  echo [안내] DV_광고2팀_스튜디오.html 파일을 이 실행기와 같은 폴더에 두세요.',
+          '  pause',
+          '  exit /b',
+          ')',
+          'set "URL=file:///%APP:\=/%"',
+          'if exist "%ProgramFiles%\Google\Chrome\Application\chrome.exe" (',
+          '  start "" "%ProgramFiles%\Google\Chrome\Application\chrome.exe" --app="%URL%"',
+          ') else if exist "%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe" (',
+          '  start "" "%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe" --app="%URL%"',
+          ') else if exist "%LocalAppData%\Google\Chrome\Application\chrome.exe" (',
+          '  start "" "%LocalAppData%\Google\Chrome\Application\chrome.exe" --app="%URL%"',
+          ') else if exist "%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe" (',
+          '  start "" "%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe" --app="%URL%"',
+          ') else if exist "%ProgramFiles%\Microsoft\Edge\Application\msedge.exe" (',
+          '  start "" "%ProgramFiles%\Microsoft\Edge\Application\msedge.exe" --app="%URL%"',
+          ') else (',
+          '  start "" "%APP%"',
+          ')'
+        ].join('\r\n');
+        const blob = new Blob([bat], { type: 'application/octet-stream' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'DV_광고2팀_앱실행.bat';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        showToast('2단계 완료: DV_광고2팀_앱실행.bat 저장됨! 같은 폴더에서 더블클릭하면 PC 앱 창으로 열립니다.');
+      } catch (e) {
+        showToast('실행기 저장에 실패했습니다.');
       }
     }
 
@@ -6730,6 +7101,7 @@ function doPost(e) {
       document.getElementById('btnCloseInstallApp')?.addEventListener('click', closeInstall);
       document.getElementById('installAppBackdrop')?.addEventListener('click', closeInstall);
       document.getElementById('btnDownloadStandaloneApp')?.addEventListener('click', () => downloadStandaloneHtmlApp());
+      document.getElementById('btnDownloadWinLauncher')?.addEventListener('click', () => downloadWindowsAppLauncher());
       document.getElementById('btnTriggerNativeInstall')?.addEventListener('click', () => {
         if (!deferredInstallPrompt) return;
         deferredInstallPrompt.prompt();
