@@ -5073,9 +5073,10 @@ function doPost(e) {
 
       // 3) Fire local desktop notification immediately too
       sendDesktopNotification(
-        `[DV COMPANY X 고려은단] ${modeLabel} 당첨: ${names}`,
-        `${taskText} · 오늘 팀 캘린더에 자동 등록되었습니다.`,
-        winId
+        `🎯 ${modeLabel} 당첨 · ${names}님`,
+        `업무: ${taskText}\n오늘 팀 캘린더에 자동 등록되었습니다.`,
+        winId,
+        { type: 'pick', badge: `${modeLabel} · 당첨`, person: (winnerUsers[0] && winnerUsers[0].name) || '', headline: `${names}님 당첨!`, detail: `${taskText} · 캘린더 자동 등록`, targetTab: 'briefing', actionLabel: '캘린더 확인' }
       );
       renderTeamView();
     }
@@ -7814,7 +7815,7 @@ function doPost(e) {
       // Register lightweight SW when hosted over HTTPS / localhost (GitHub Pages)
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         try {
-          const swCode = "self.addEventListener('install', e => self.skipWaiting()); self.addEventListener('activate', e => e.waitUntil(self.clients.claim())); self.addEventListener('fetch', () => {});";
+          const swCode = "self.addEventListener('install', e => self.skipWaiting()); self.addEventListener('activate', e => e.waitUntil(self.clients.claim())); self.addEventListener('fetch', () => {}); self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { if (cs.length) { cs[0].focus(); return; } return self.clients.openWindow('/'); })); });";
           const swBlob = new Blob([swCode], { type: 'application/javascript' });
           navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
         } catch (e) {}
@@ -7880,40 +7881,263 @@ function doPost(e) {
       }
     }
 
-    function showInAppDesktopBanner(title, body) {
-      const stack = document.getElementById('desktopNotifyStack');
-      if (!stack) return;
-      const el = document.createElement('div');
-      el.className = 'pointer-events-auto rounded-2xl bg-[#18181D]/95 dark:bg-[#222229]/95 text-white border border-white/12 shadow-[0_18px_40px_rgba(0,0,0,0.35)] p-3.5 flex items-start gap-3 transition-all duration-300';
-      el.innerHTML = `
-        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#F08C2E] to-[#C46414] text-white font-extrabold text-[11px] flex flex-col items-center justify-center shrink-0">
-          <span class="leading-none">DV</span><span class="text-[5.5px] opacity-90">CO.</span>
-        </span>
-        <div class="min-w-0 flex-1">
-          <div class="text-xs font-extrabold text-white truncate">${escapeHtml(title)}</div>
-          <div class="text-[11px] text-zinc-300 mt-0.5 leading-snug">${escapeHtml(body)}</div>
-        </div>
-        <button type="button" class="text-zinc-400 hover:text-white text-xs px-1 cursor-pointer">✕</button>
-      `;
-      el.querySelector('button')?.addEventListener('click', () => el.remove());
-      el.addEventListener('click', (e) => {
-        if (e.target.tagName !== 'BUTTON') { switchTab('briefing'); el.remove(); }
-      });
-      stack.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 5500);
+    // ---- STUDIO-GRADE RICH OS + IN-APP NOTIFICATION ENGINE ----
+    const NOTIFY_THEMES = {
+      pick:     { accent: '#F97316', accent2: '#F59E0B', glow: 'rgba(249,115,22,0.38)', badge: 'PICKER · 당첨', tab: 'briefing', action: '캘린더 확인' },
+      rotation: { accent: '#10B981', accent2: '#059669', glow: 'rgba(16,185,129,0.35)', badge: 'ROTATION · 차례', tab: 'rotations', action: '로테이션 보기' },
+      event:    { accent: '#3B82F6', accent2: '#6366F1', glow: 'rgba(59,130,246,0.36)', badge: 'CALENDAR · 일정', tab: 'briefing', action: '일정 확인' },
+      briefing: { accent: '#E0872F', accent2: '#F59E0B', glow: 'rgba(224,135,47,0.35)', badge: 'DAILY BRIEFING', tab: 'briefing', action: '브리핑 열기' },
+      system:   { accent: '#64748B', accent2: '#94A3B8', glow: 'rgba(100,116,139,0.32)', badge: 'NOTIFICATION', tab: 'briefing', action: '대시보드 열기' }
+    };
+
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
     }
 
-    function sendDesktopNotification(title, body, tag) {
-      showInAppDesktopBanner(title, body);
+    function buildNotificationAvatarIconUrl(personName, fallbackAccent) {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 192; c.height = 192;
+        const ctx = c.getContext('2d');
+        const u = personName ? getUserByName(personName) : null;
+        const bg = (u && u.color) ? u.color : (fallbackAccent || '#E0872F');
+        drawRoundedRectPath(ctx, 10, 10, 172, 172, 46);
+        const grad = ctx.createLinearGradient(10, 10, 182, 182);
+        grad.addColorStop(0, bg);
+        grad.addColorStop(1, '#18181D');
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (personName) {
+          const ch = String(personName).trim().slice(0, 1) || 'D';
+          ctx.font = '800 78px "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+          ctx.fillText(ch, 96, 100);
+        } else {
+          ctx.font = '900 62px "Inter", "Pretendard", sans-serif';
+          ctx.fillText('DV', 96, 88);
+          ctx.font = '700 22px "Inter", sans-serif';
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          ctx.fillText('COMPANY', 96, 134);
+        }
+        return c.toDataURL('image/png');
+      } catch (e) {
+        return generatedAppIconUrl || undefined;
+      }
+    }
+
+    function buildNotificationHeroBannerUrl(meta) {
+      try {
+        const W = 728, H = 280;
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+        const th = NOTIFY_THEMES[meta.type] || NOTIFY_THEMES.system;
+
+        // Deep studio slate gradient background
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, '#111217');
+        bgGrad.addColorStop(0.55, '#191B24');
+        bgGrad.addColorStop(1, '#12131A');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Ambient glow behind left hero
+        const rad = ctx.createRadialGradient(130, 145, 16, 130, 145, 220);
+        rad.addColorStop(0, th.glow);
+        rad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = rad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Top subtle grid accent + header row
+        const badgeText = meta.badge || th.badge;
+        ctx.font = '800 18px "Pretendard", "Malgun Gothic", sans-serif';
+        const bw = Math.max(130, ctx.measureText(badgeText).width + 36);
+        drawRoundedRectPath(ctx, 36, 28, bw, 36, 18);
+        ctx.fillStyle = 'rgba(255,255,255,0.09)';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = th.accent;
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badgeText, 54, 47);
+
+        // Top-right brand + time
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        ctx.font = '700 17px "Pretendard", "Malgun Gothic", sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.52)';
+        ctx.textAlign = 'right';
+        ctx.fillText(`DV COMPANY X 고려은단 · ${hh}:${mm}`, W - 36, 47);
+
+        // Center hero avatar circle
+        const personName = meta.person || '';
+        const u = personName ? getUserByName(personName) : null;
+        const avColor = (u && u.color) ? u.color : th.accent;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(98, 158, 52, 0, Math.PI * 2);
+        const avGrad = ctx.createLinearGradient(46, 106, 150, 210);
+        avGrad.addColorStop(0, avColor);
+        avGrad.addColorStop(1, th.accent2);
+        ctx.fillStyle = avGrad;
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (personName) {
+          ctx.font = '800 44px "Pretendard", "Malgun Gothic", sans-serif';
+          ctx.fillText(String(personName).trim().slice(0, 1) || 'D', 98, 161);
+        } else {
+          ctx.font = '900 34px "Inter", sans-serif';
+          ctx.fillText('DV', 98, 160);
+        }
+        ctx.restore();
+
+        // Hero headline & subtext
+        const headText = String(meta.headline || meta.title || '').slice(0, 24);
+        const subText = String(meta.detail || meta.body || '').replace(/\n/g, ' · ').slice(0, 44);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 38px "Pretendard", "Malgun Gothic", sans-serif';
+        ctx.fillText(headText, 174, 136);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.74)';
+        ctx.font = '600 21px "Pretendard", "Malgun Gothic", sans-serif';
+        ctx.fillText(subText, 174, 184);
+
+        // Bottom signature accent bar
+        const barGrad = ctx.createLinearGradient(0, 0, W, 0);
+        barGrad.addColorStop(0, th.accent);
+        barGrad.addColorStop(0.65, th.accent2);
+        barGrad.addColorStop(1, 'rgba(255,255,255,0.06)');
+        ctx.fillStyle = barGrad;
+        ctx.fillRect(0, H - 8, W, 8);
+
+        return c.toDataURL('image/png');
+      } catch (e) {
+        return undefined;
+      }
+    }
+
+    function showInAppDesktopBanner(title, body, opts = {}) {
+      const stack = document.getElementById('desktopNotifyStack');
+      if (!stack) return;
+      const th = NOTIFY_THEMES[opts.type] || NOTIFY_THEMES.system;
+      const targetTab = opts.targetTab || th.tab || 'briefing';
+      const personName = opts.person || '';
+      const u = personName ? getUserByName(personName) : null;
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const badgeLabel = opts.badge || th.badge;
+      const actionLabel = opts.actionLabel || th.action || '확인';
+
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto relative overflow-hidden rounded-[22px] bg-[#16171E]/95 dark:bg-[#1E1F28]/95 backdrop-blur-2xl text-white border border-white/[0.12] shadow-[0_22px_50px_-10px_rgba(0,0,0,0.5)] transition-all duration-300 translate-y-2 opacity-0';
+      el.innerHTML = `
+        <div class="h-1 w-full" style="background:linear-gradient(90deg, ${th.accent}, ${th.accent2}, transparent);"></div>
+        <div class="p-3.5 flex items-start gap-3">
+          ${personName
+            ? renderAvatarHtml(u, 'w-10 h-10', 'text-xs font-extrabold text-white shadow-sm ring-2 ring-white/20', '', personName)
+            : `<span class="w-10 h-10 rounded-2xl text-white font-extrabold text-[11px] flex flex-col items-center justify-center shrink-0 shadow-sm" style="background:linear-gradient(135deg, ${th.accent}, ${th.accent2});"><span class="leading-none">DV</span><span class="text-[5.5px] opacity-90">CO.</span></span>`}
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold tracking-wide bg-white/10 text-white/90">${escapeHtml(badgeLabel)}</span>
+              <span class="text-[10px] text-zinc-400 num">${timeStr}</span>
+            </div>
+            <div class="text-[13px] font-extrabold text-white leading-snug">${escapeHtml(title)}</div>
+            <div class="text-[11.5px] text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(body)}</div>
+            <div class="pt-1 flex items-center justify-between gap-2">
+              <button type="button" class="btn-notify-go inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold text-white transition cursor-pointer" style="background:${th.accent};">
+                <span>${escapeHtml(actionLabel)} →</span>
+              </button>
+              <button type="button" class="btn-notify-close text-[10.5px] font-semibold text-zinc-400 hover:text-white px-1.5 py-0.5 cursor-pointer">닫기</button>
+            </div>
+          </div>
+        </div>
+      `;
+      const dismiss = () => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 260);
+      };
+      el.querySelector('.btn-notify-close')?.addEventListener('click', (e) => { e.stopPropagation(); dismiss(); });
+      el.querySelector('.btn-notify-go')?.addEventListener('click', (e) => { e.stopPropagation(); switchTab(targetTab); dismiss(); });
+      el.addEventListener('click', () => { switchTab(targetTab); dismiss(); });
+      stack.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(dismiss, 6500);
+    }
+
+    function sendDesktopNotification(title, body, tag, opts = {}) {
+      const th = NOTIFY_THEMES[opts.type] || NOTIFY_THEMES.system;
+      const targetTab = opts.targetTab || th.tab || 'briefing';
+      showInAppDesktopBanner(title, body, opts);
       try {
         if ('Notification' in window && Notification.permission === 'granted') {
-          const n = new Notification(title, {
-            body,
-            icon: generatedAppIconUrl || undefined,
-            tag: tag || 'dv_ad2_notify',
-            renotify: true
+          const iconUrl = buildNotificationAvatarIconUrl(opts.person || '', th.accent);
+          const heroUrl = buildNotificationHeroBannerUrl({
+            type: opts.type || 'system',
+            badge: opts.badge || th.badge,
+            person: opts.person || '',
+            headline: opts.headline || title,
+            detail: opts.detail || body
           });
-          n.onclick = () => { window.focus(); switchTab('briefing'); n.close(); };
+          const payload = {
+            body,
+            icon: iconUrl || generatedAppIconUrl || undefined,
+            badge: generatedAppIconUrl || undefined,
+            image: heroUrl || undefined,
+            tag: tag || 'dv_krd_notify',
+            renotify: true,
+            requireInteraction: Boolean(opts.requireInteraction)
+          };
+
+          // Prefer ServiceWorker showNotification for richer native Windows/Edge action buttons
+          if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.getRegistration().then(reg => {
+              if (reg && reg.showNotification) {
+                reg.showNotification(title, {
+                  ...payload,
+                  actions: [{ action: 'open', title: opts.actionLabel || th.action || '확인하기' }]
+                }).catch(() => {
+                  const n = new Notification(title, payload);
+                  n.onclick = () => { window.focus(); switchTab(targetTab); n.close(); };
+                });
+              } else {
+                const n = new Notification(title, payload);
+                n.onclick = () => { window.focus(); switchTab(targetTab); n.close(); };
+              }
+            }).catch(() => {
+              const n = new Notification(title, payload);
+              n.onclick = () => { window.focus(); switchTab(targetTab); n.close(); };
+            });
+            return true;
+          }
+
+          const n = new Notification(title, payload);
+          n.onclick = () => { window.focus(); switchTab(targetTab); n.close(); };
           return true;
         }
       } catch (e) {}
@@ -7942,9 +8166,10 @@ function doPost(e) {
       if (latestPick && nextPickKey && nextPickKey !== prevSnap.topPickKey) {
         playPickerSfx('win');
         sendDesktopNotification(
-          `[DV COMPANY X 고려은단] 당첨 알림: ${latestPick.winner}님!`,
-          `${latestPick.task} · 오늘 팀 캘린더에 자동 등록되었습니다.`,
-          'dv_pick_' + nextPickKey
+          `🎯 당첨 알림 · ${latestPick.winner}님`,
+          `업무: ${latestPick.task}\n오늘 팀 캘린더에 자동 등록되었습니다.`,
+          'dv_pick_' + nextPickKey,
+          { type: 'pick', badge: 'PICKER · 당첨', person: String(latestPick.winner || '').split(',')[0].trim(), headline: `${latestPick.winner}님 당첨!`, detail: `${latestPick.task} · 캘린더 자동 등록`, targetTab: 'briefing', actionLabel: '캘린더 확인' }
         );
         return;
       }
@@ -7958,16 +8183,18 @@ function doPost(e) {
       if (newRots.length) {
         playPickerSfx('win');
         sendDesktopNotification(
-          `[DV COMPANY X 고려은단] ${u.name}님 로테이션 차례입니다!`,
-          `${newRots.map(r => r.title).join(', ')} 차례가 배정되었습니다.`,
-          'dv_turn_' + newRots[0].id
+          `🔄 ${u.name}님 로테이션 차례`,
+          `${newRots.map(r => r.title).join(', ')}\n완료 후 대시보드에서 [완료 하기]를 눌러주세요.`,
+          'dv_turn_' + newRots[0].id,
+          { type: 'rotation', badge: 'ROTATION · 내 차례', person: u.name, headline: `${u.name}님 차례입니다`, detail: newRots.map(r => r.title).join(', '), targetTab: 'rotations', actionLabel: '로테이션 보기' }
         );
       } else if (newEvs.length) {
         playPickerSfx('tick');
         sendDesktopNotification(
-          `[DV COMPANY X 고려은단] ${u.name}님에게 새 일정이 배정되었습니다`,
-          `${newEvs[0].date} · ${newEvs[0].title}`,
-          'dv_ev_' + newEvs[0].id
+          `📅 ${u.name}님 새 일정 배정`,
+          `${newEvs[0].title}\n일시: ${newEvs[0].date} · 팀 캘린더에서 확인하세요.`,
+          'dv_ev_' + newEvs[0].id,
+          { type: 'event', badge: 'CALENDAR · 새 일정', person: u.name, headline: newEvs[0].title, detail: `${newEvs[0].date} · ${u.name}님 배정`, targetTab: 'briefing', actionLabel: '일정 확인' }
         );
       }
     }
@@ -7982,7 +8209,12 @@ function doPost(e) {
         const parts = [];
         if (myRots.length) parts.push(`오늘 로테이션 ${myRots.length}건 (${myRots[0].title})`);
         if (myTodayEvs.length) parts.push(`오늘 일정 ${myTodayEvs.length}건`);
-        sendDesktopNotification(`[DV COMPANY X 고려은단] ${u.name}님 오늘 할 일 알림`, parts.join(' · '), dedupeKey);
+        sendDesktopNotification(
+          `☀️ ${u.name}님 오늘의 브리핑`,
+          `${parts.join('\n')}`,
+          dedupeKey,
+          { type: 'briefing', badge: 'DAILY BRIEFING', person: u.name, headline: `${u.name}님 오늘 할 일`, detail: parts.join(' · '), targetTab: 'briefing', actionLabel: '브리핑 열기' }
+        );
         try { localStorage.setItem(dedupeKey, '1'); } catch (e) {}
       }
     }
@@ -8071,7 +8303,12 @@ function doPost(e) {
           const perm = await Notification.requestPermission();
           updateDesktopNotifyUI();
           if (perm === 'granted') {
-            sendDesktopNotification('[DV COMPANY X 고려은단] 데스크톱 알림이 켜졌습니다', '이제 본인 차례 로테이션과 배정 일정이 작업표시줄로 안내됩니다.', 'dv_perm_ok');
+            sendDesktopNotification(
+              '🔔 데스크톱 알림이 켜졌습니다',
+              '이제 본인 차례 로테이션·뽑기 당첨·배정 일정이\n실시간 카드 알림으로 안내됩니다.',
+              'dv_perm_ok',
+              { type: 'system', badge: 'NOTIFICATION · ON', person: teamState.currentUser ? teamState.currentUser.name : '', headline: '실시간 알림 연결 완료', detail: '로테이션 · 당첨 · 일정 즉시 안내', targetTab: 'briefing', actionLabel: '브리핑 보기' }
+            );
           } else {
             showToast('브라우저 알림 권한이 허용되지 않았습니다.');
           }
@@ -8081,7 +8318,12 @@ function doPost(e) {
       });
       document.getElementById('btnTestDesktopNotify')?.addEventListener('click', () => {
         const who = teamState.currentUser ? teamState.currentUser.name : '팀원';
-        sendDesktopNotification(`[DV COMPANY X 고려은단] ${who}님 테스트 알림`, '로테이션 차례가 돌아오면 작업표시줄로 이렇게 알림이 도착합니다.', 'dv_test_' + Date.now());
+        sendDesktopNotification(
+          `🔔 ${who}님 알림 테스트`,
+          '로테이션 차례·당첨·새 일정이 생기면\n이렇게 카드 배너와 함께 실시간 안내됩니다.',
+          'dv_test_' + Date.now(),
+          { type: 'pick', badge: 'LIVE PREVIEW · 테스트', person: teamState.currentUser ? teamState.currentUser.name : '', headline: `${who}님 알림 정상 작동`, detail: 'DV COMPANY X 고려은단 실시간 알림', targetTab: 'briefing', actionLabel: '브리핑 열기' }
+        );
       });
       updateDesktopNotifyUI();
 
