@@ -7940,7 +7940,8 @@ function doPost(e) {
 
     function buildNotificationHeroBannerUrl(meta) {
       try {
-        const W = 728, H = 280;
+        // Exact Windows 10/11 toast hero ratio (364x180 @ 2x = 728x360) so zero edge clipping occurs
+        const W = 728, H = 360;
         const c = document.createElement('canvas');
         c.width = W; c.height = H;
         const ctx = c.getContext('2d');
@@ -7955,35 +7956,35 @@ function doPost(e) {
         ctx.fillRect(0, 0, W, H);
 
         // Ambient glow behind left hero
-        const rad = ctx.createRadialGradient(130, 145, 16, 130, 145, 220);
+        const rad = ctx.createRadialGradient(148, 200, 18, 148, 200, 250);
         rad.addColorStop(0, th.glow);
         rad.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = rad;
         ctx.fillRect(0, 0, W, H);
 
-        // Top subtle grid accent + header row
+        // Top header row with generous safe margin (44px)
         const badgeText = meta.badge || th.badge;
-        ctx.font = '800 18px "Pretendard", "Malgun Gothic", sans-serif';
-        const bw = Math.max(130, ctx.measureText(badgeText).width + 36);
-        drawRoundedRectPath(ctx, 36, 28, bw, 36, 18);
+        ctx.font = '800 20px "Pretendard", "Malgun Gothic", sans-serif';
+        const bw = Math.max(136, ctx.measureText(badgeText).width + 38);
+        drawRoundedRectPath(ctx, 44, 38, bw, 40, 20);
         ctx.fillStyle = 'rgba(255,255,255,0.09)';
         ctx.fill();
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.6;
         ctx.strokeStyle = th.accent;
         ctx.stroke();
         ctx.fillStyle = '#FFFFFF';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(badgeText, 54, 47);
+        ctx.fillText(badgeText, 63, 59);
 
-        // Top-right brand + time
+        // Top-right compact brand + time (fits comfortably inside safe zone)
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
-        ctx.font = '700 17px "Pretendard", "Malgun Gothic", sans-serif';
-        ctx.fillStyle = 'rgba(255,255,255,0.52)';
+        ctx.font = '700 18px "Pretendard", "Malgun Gothic", sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.58)';
         ctx.textAlign = 'right';
-        ctx.fillText(`DV COMPANY X 고려은단 · ${hh}:${mm}`, W - 36, 47);
+        ctx.fillText(`DV COMPANY · ${hh}:${mm}`, W - 44, 59);
 
         // Center hero avatar circle
         const personName = meta.person || '';
@@ -7991,8 +7992,8 @@ function doPost(e) {
         const avColor = (u && u.color) ? u.color : th.accent;
         ctx.save();
         ctx.beginPath();
-        ctx.arc(98, 158, 52, 0, Math.PI * 2);
-        const avGrad = ctx.createLinearGradient(46, 106, 150, 210);
+        ctx.arc(112, 206, 58, 0, Math.PI * 2);
+        const avGrad = ctx.createLinearGradient(54, 148, 170, 264);
         avGrad.addColorStop(0, avColor);
         avGrad.addColorStop(1, th.accent2);
         ctx.fillStyle = avGrad;
@@ -8004,26 +8005,28 @@ function doPost(e) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         if (personName) {
-          ctx.font = '800 44px "Pretendard", "Malgun Gothic", sans-serif';
-          ctx.fillText(String(personName).trim().slice(0, 1) || 'D', 98, 161);
+          ctx.font = '800 48px "Pretendard", "Malgun Gothic", sans-serif';
+          ctx.fillText(String(personName).trim().slice(0, 1) || 'D', 112, 209);
         } else {
-          ctx.font = '900 34px "Inter", sans-serif';
-          ctx.fillText('DV', 98, 160);
+          ctx.font = '900 36px "Inter", sans-serif';
+          ctx.fillText('DV', 112, 208);
         }
         ctx.restore();
 
-        // Hero headline & subtext
-        const headText = String(meta.headline || meta.title || '').slice(0, 24);
-        const subText = String(meta.detail || meta.body || '').replace(/\n/g, ' · ').slice(0, 44);
+        // Hero headline & subtext (auto-clamped to maxWidth so text never clips)
+        const textX = 198;
+        const maxTextW = W - textX - 44;
+        const headText = String(meta.headline || meta.title || '').slice(0, 22);
+        const subText = String(meta.detail || meta.body || '').replace(/\n/g, ' · ').slice(0, 40);
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = '800 38px "Pretendard", "Malgun Gothic", sans-serif';
-        ctx.fillText(headText, 174, 136);
+        ctx.font = '800 42px "Pretendard", "Malgun Gothic", sans-serif';
+        ctx.fillText(headText, textX, 182, maxTextW);
 
-        ctx.fillStyle = 'rgba(255,255,255,0.74)';
-        ctx.font = '600 21px "Pretendard", "Malgun Gothic", sans-serif';
-        ctx.fillText(subText, 174, 184);
+        ctx.fillStyle = 'rgba(255,255,255,0.78)';
+        ctx.font = '600 22px "Pretendard", "Malgun Gothic", sans-serif';
+        ctx.fillText(subText, textX, 236, maxTextW);
 
         // Bottom signature accent bar
         const barGrad = ctx.createLinearGradient(0, 0, W, 0);
@@ -8031,7 +8034,7 @@ function doPost(e) {
         barGrad.addColorStop(0.65, th.accent2);
         barGrad.addColorStop(1, 'rgba(255,255,255,0.06)');
         ctx.fillStyle = barGrad;
-        ctx.fillRect(0, H - 8, W, 8);
+        ctx.fillRect(0, H - 9, W, 9);
 
         return c.toDataURL('image/png');
       } catch (e) {
