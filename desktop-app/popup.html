@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", "Segoe UI", sans-serif; }
+    html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; }
+    .wrap { padding: 8px; width: 100%; height: 100%; }
+    .card {
+      width: 100%;
+      height: 100%;
+      background: rgba(20, 22, 30, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.46);
+      color: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      cursor: pointer;
+      transform: translateY(14px);
+      opacity: 0;
+      transition: transform 0.24s cubic-bezier(.22,1,.36,1), opacity 0.22s ease;
+    }
+    .card.show { transform: translateY(0); opacity: 1; }
+    .card:hover { border-color: rgba(240, 140, 46, 0.6); }
+    .inner {
+      padding: 13px 14px 10px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      flex: 1;
+      min-height: 0;
+    }
+    .badge-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #F08C2E, #C46414);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(240, 140, 46, 0.35);
+      line-height: 1;
+    }
+    .badge-icon .dv { font-size: 13px; font-weight: 900; color: #fff; letter-spacing: -0.02em; }
+    .badge-icon .sub { font-size: 8.5px; font-weight: 700; color: rgba(255,255,255,0.92); margin-top: 2px; }
+    .content { flex: 1; min-width: 0; }
+    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .meta { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .pill {
+      font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: rgba(240, 140, 46, 0.22); color: #FDBA74; flex-shrink: 0;
+    }
+    .author { font-size: 11px; font-weight: 700; color: #CBD5E1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .close-btn {
+      width: 22px; height: 22px; border-radius: 999px; border: none; background: transparent;
+      color: #94A3B8; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .close-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .title {
+      font-size: 13px; font-weight: 800; color: #FFFFFF; margin-top: 5px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em;
+    }
+    .body {
+      font-size: 11.5px; color: #94A3B8; margin-top: 3px; line-height: 1.4;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .foot {
+      padding: 0 14px 9px 66px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { font-size: 10px; color: #64748B; font-weight: 600; }
+    .cta {
+      font-size: 10.5px; font-weight: 700; padding: 4px 11px; border-radius: 999px;
+      background: #E07A1F; color: #fff; border: none; cursor: pointer;
+    }
+    .cta:hover { opacity: 0.9; }
+    .prog-track { height: 3px; width: 100%; background: rgba(255,255,255,0.08); }
+    .prog-bar { height: 100%; width: 100%; background: #E07A1F; transform-origin: left; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="card" class="card">
+      <div class="inner">
+        <div id="badgeIcon" class="badge-icon">
+          <span class="dv">DV</span>
+          <span id="badgeSub" class="sub">은단</span>
+        </div>
+        <div class="content">
+          <div class="top-row">
+            <div class="meta">
+              <span id="pill" class="pill">알림</span>
+              <span id="author" class="author">DV COMPANY X 고려은단</span>
+            </div>
+            <button id="closeBtn" type="button" class="close-btn">&times;</button>
+          </div>
+          <div id="title" class="title">알림</div>
+          <div id="body" class="body"></div>
+        </div>
+      </div>
+      <div class="foot">
+        <span class="brand">DV COMPANY X 고려은단</span>
+        <button id="ctaBtn" type="button" class="cta">바로 보기</button>
+      </div>
+      <div class="prog-track"><div id="progBar" class="prog-bar"></div></div>
+    </div>
+  </div>
+  <script>
+    let currentPayload = {};
+    const THEMES = {
+      pick:     { label: '당첨 알림',  sub: '당첨', grad: 'linear-gradient(135deg,#F97316,#EA580C)', pillBg: 'rgba(249,115,22,0.22)', pillFg: '#FDBA74', bar: '#F97316' },
+      rotation: { label: '내 차례',    sub: '순번', grad: 'linear-gradient(135deg,#10B981,#059669)', pillBg: 'rgba(16,185,129,0.22)', pillFg: '#A7F3D0', bar: '#10B981' },
+      event:    { label: '새 일정',    sub: '일정', grad: 'linear-gradient(135deg,#3B82F6,#2563EB)', pillBg: 'rgba(59,130,246,0.22)', pillFg: '#BFDBFE', bar: '#3B82F6' },
+      briefing: { label: '브리핑',     sub: '요약', grad: 'linear-gradient(135deg,#F08C2E,#C46414)', pillBg: 'rgba(240,140,46,0.22)', pillFg: '#FDBA74', bar: '#E07A1F' },
+      sheet:    { label: '실적 갱신',  sub: '시트', grad: 'linear-gradient(135deg,#10B981,#0EA5E9)', pillBg: 'rgba(16,185,129,0.22)', pillFg: '#A7F3D0', bar: '#10B981' },
+      perf:     { label: 'ROAS 점검',  sub: '경보', grad: 'linear-gradient(135deg,#EF4444,#EA580C)', pillBg: 'rgba(239,68,68,0.24)',  pillFg: '#FECACA', bar: '#EF4444' },
+      reminder: { label: '마감 알림',  sub: '마감', grad: 'linear-gradient(135deg,#6366F1,#8B5CF6)', pillBg: 'rgba(99,102,241,0.24)', pillFg: '#C7D2FE', bar: '#6366F1' },
+      system:   { label: '알림',       sub: '안내', grad: 'linear-gradient(135deg,#64748B,#475569)', pillBg: 'rgba(148,163,184,0.22)',pillFg: '#E2E8F0', bar: '#64748B' }
+    };
+
+    const card = document.getElementById('card');
+    const progBar = document.getElementById('progBar');
+
+    if (window.dvDesktop && window.dvDesktop.onPopupData) {
+      window.dvDesktop.onPopupData(data => {
+        currentPayload = data || {};
+        const t = THEMES[currentPayload.kind] || THEMES.briefing;
+        document.getElementById('badgeIcon').style.background = t.grad;
+        document.getElementById('badgeSub').textContent = t.sub;
+        const pill = document.getElementById('pill');
+        pill.textContent = currentPayload.badge || t.label;
+        pill.style.background = t.pillBg;
+        pill.style.color = t.pillFg;
+        document.getElementById('author').textContent = currentPayload.author || 'DV COMPANY X 고려은단';
+        document.getElementById('title').textContent = currentPayload.title || '새 알림이 도착했습니다';
+        document.getElementById('body').textContent = (currentPayload.body || '').replace(/\n/g, ' · ');
+        const cta = document.getElementById('ctaBtn');
+        cta.textContent = currentPayload.actionLabel || '바로 보기';
+        cta.style.background = t.bar;
+        progBar.style.background = t.bar;
+
+        card.classList.remove('show');
+        progBar.style.transition = 'none';
+        progBar.style.width = '100%';
+        requestAnimationFrame(() => {
+          card.classList.add('show');
+          requestAnimationFrame(() => {
+            progBar.style.transition = `width ${currentPayload.durationMs || 8500}ms linear`;
+            progBar.style.width = '0%';
+          });
+        });
+      });
+    }
+
+    document.getElementById('closeBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.dvDesktop?.closePopup();
+    });
+    card.addEventListener('click', () => {
+      window.dvDesktop?.clickPopup(currentPayload);
+    });
+  </script>
+</body>
+</html>

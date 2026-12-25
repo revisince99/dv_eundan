@@ -359,9 +359,193 @@
     #loginPinInput {
       letter-spacing: 0.32em;
     }
+
+    /* Native-Integrated Custom Title Bar for Electron Desktop App (Windows 11 Style) */
+    #dvDesktopTitlebar {
+      display: none;
+      position: sticky;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 36px;
+      z-index: 60;
+      padding: 0 144px 0 12px;
+      background: #F6F7F9;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.065);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+      -webkit-app-region: drag;
+    }
+    html.dv-desktop-titlebar #dvDesktopTitlebar {
+      display: flex;
+    }
+    html.dv-desktop-titlebar header.glass-header {
+      top: 36px !important;
+    }
+    html.dark #dvDesktopTitlebar {
+      background: #0B0B0F;
+      border-bottom-color: rgba(255, 255, 255, 0.075);
+    }
+    .dv-tb-nodrag {
+      -webkit-app-region: no-drag;
+    }
+    .dv-tb-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .dv-tb-badge {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #F08C2E, #C46414);
+      color: #fff;
+      font-size: 8.5px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+    }
+    .dv-tb-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1F2937;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .dv-tb-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: #6B7280;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dv-tb-sep {
+      width: 1px;
+      height: 11px;
+      background: rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
+    }
+    html.dark .dv-tb-title { color: #F1F5F9; }
+    html.dark .dv-tb-sub { color: #94A3B8; }
+    html.dark .dv-tb-sep { background: rgba(255, 255, 255, 0.16); }
+    .dv-tb-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .dv-tb-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 9px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #4B5563;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(15, 23, 42, 0.07);
+    }
+    html.dark .dv-tb-pill {
+      color: #CBD5E1;
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.09);
+    }
+    .dv-tb-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #10B981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
+    }
+    .dv-tb-unread {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 22px;
+      padding: 0 9px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #E11D48;
+      background: rgba(255, 241, 242, 0.95);
+      border: 1px solid rgba(225, 29, 72, 0.22);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .dv-tb-unread:hover { background: rgba(255, 228, 230, 1); }
+    .dv-tb-unread.hidden { display: none !important; }
+    html.dark .dv-tb-unread {
+      color: #FDA4AF;
+      background: rgba(225, 29, 72, 0.18);
+      border-color: rgba(251, 113, 133, 0.30);
+    }
+    .dv-tb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      color: #6B7280;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .dv-tb-btn:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: #111827;
+    }
+    html.dark .dv-tb-btn { color: #94A3B8; }
+    html.dark .dv-tb-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #F8FAFC;
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-dv-100 selection:text-dv-700">
+  <script>
+    (function () {
+      try {
+        if ((window.dvDesktop && (window.dvDesktop.hasCustomTitleBar || window.dvDesktop.isDesktopApp))
+            || location.search.indexOf('_desktop=1') !== -1
+            || /Electron/i.test(navigator.userAgent || '')) {
+          document.documentElement.classList.add('dv-desktop-titlebar');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <!-- Native-Integrated Custom Title Bar (Visible only in DV Windows Desktop App) -->
+  <div id="dvDesktopTitlebar" role="banner">
+    <div class="dv-tb-brand">
+      <span class="dv-tb-badge">DV</span>
+      <span class="dv-tb-title">DV COMPANY X 고려은단</span>
+      <span class="dv-tb-sep"></span>
+      <span class="dv-tb-sub">실시간 성과 대시보드 · 백그라운드 트레이 알림</span>
+    </div>
+    <div class="dv-tb-actions dv-tb-nodrag">
+      <button type="button" id="dvTbUnreadBtn" class="dv-tb-unread hidden" title="미확인 알림함 열기">
+        <span>새 알림</span>
+        <span id="dvTbUnreadNum" class="tabular-nums">0</span>
+      </button>
+      <span id="dvTbTrayStatus" class="dv-tb-pill" title="창(X)을 닫아도 시스템 트레이에서 실시간 알림을 계속 수신합니다">
+        <span class="dv-tb-dot"></span>
+        <span>트레이 상주</span>
+      </span>
+      <button type="button" id="dvTbReloadBtn" class="dv-tb-btn" title="최신 버전 새로고침" aria-label="새로고침">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+      </button>
+    </div>
+  </div>
 
   <!-- ==================== DV 광고 2팀 FULL-SCREEN STUDIO LOGIN ==================== -->
   <div id="loginScreen" class="hidden fixed inset-0 z-50 login-backdrop flex items-center justify-center p-4">
@@ -537,6 +721,44 @@
 
       <!-- Right Minimal Controls (image_ec845a.png exact feel) -->
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <!-- Real-Time Notification Center Bell & Popover -->
+        <div class="relative" id="notifCenterWrap">
+          <button id="btnHeaderNotifCenter" type="button" title="실시간 알림함 (로테이션 · 당첨 · 일정 · 시트 업데이트)" class="relative w-9 h-9 rounded-full text-ink-500 dark:text-zinc-300 hover:text-ink-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/10 flex items-center justify-center transition cursor-pointer">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span id="hdrNotifUnreadBadge" class="hidden absolute top-1 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9.5px] font-extrabold leading-[16px] text-center shadow-sm num">0</span>
+          </button>
+          <div id="notifCenterPopover" class="hidden briefing-weather-pop absolute right-0 top-full mt-2 w-[330px] sm:w-[360px] rounded-2xl overflow-hidden z-50">
+            <div class="px-4 py-3 border-b border-black/[0.06] dark:border-white/10 flex items-center justify-between gap-2 bg-ink-50/70 dark:bg-white/[0.03]">
+              <div class="flex items-center gap-1.5">
+                <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-dv-500"></i>
+                <span class="text-xs font-extrabold text-ink-900 dark:text-white">실시간 알림함</span>
+                <span id="notifCenterCountPill" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-dv-50 dark:bg-dv-500/20 text-dv-600 dark:text-dv-300 num">0</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btnNotifMarkAllRead" type="button" class="text-[10.5px] font-bold text-ink-500 hover:text-ink-900 dark:text-zinc-400 dark:hover:text-white cursor-pointer">모두 읽음</button>
+                <span class="text-ink-300 dark:text-zinc-600">·</span>
+                <button id="btnNotifClearAll" type="button" class="text-[10.5px] font-semibold text-ink-400 hover:text-apple-red cursor-pointer">비우기</button>
+              </div>
+            </div>
+            <div class="px-3.5 py-2 border-b border-black/[0.05] dark:border-white/[0.07] flex items-center justify-between gap-2 text-[10.5px] bg-white/60 dark:bg-transparent">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-semibold text-ink-600 dark:text-zinc-300">
+                <input id="chkNotifSound" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-[#E07A1F]" />
+                <span>알림음</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-semibold text-ink-600 dark:text-zinc-300">
+                <input id="chkNotifDnd" type="checkbox" class="w-3.5 h-3.5 rounded accent-[#6366F1]" />
+                <span>방해금지</span>
+              </label>
+              <button id="btnNotifQuickTest" type="button" class="px-2 py-0.5 rounded-full bg-dv-50 dark:bg-dv-500/20 text-dv-600 dark:text-dv-300 font-bold hover:opacity-85 cursor-pointer">테스트</button>
+            </div>
+            <div id="notifCenterList" class="max-h-[320px] overflow-y-auto custom-scroll divide-y divide-black/[0.05] dark:divide-white/[0.07]"></div>
+            <div class="px-3.5 py-2 border-t border-black/[0.05] dark:border-white/[0.07] bg-ink-50/50 dark:bg-white/[0.02] flex items-center justify-between text-[10.5px]">
+              <span id="notifBgModeLabel" class="text-ink-500 dark:text-zinc-400 font-medium">백그라운드 감지 45초 주기 활성</span>
+              <button id="btnNotifOpenSettings" type="button" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">앱·알림 설정</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Data / Sheet / CSV / App Menu Popover Trigger (workflow icon) -->
         <div class="relative">
           <button id="btnHeaderDataMenu" type="button" title="구글 시트 연동 · CSV · 앱 설치 · 알림" class="w-9 h-9 rounded-full text-ink-500 dark:text-zinc-300 hover:text-ink-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/10 flex items-center justify-center transition cursor-pointer">
@@ -813,6 +1035,9 @@
               <span id="briefingStatusPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-apple-green dark:text-emerald-400">오늘 일정 확인</span>
             </div>
             <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="btnCopyDailyBriefing" type="button" title="오늘 로테이션·일정·고려은단 핵심 성과를 카톡/슬랙용으로 복사" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-dv-50 dark:bg-dv-500/20 hover:bg-dv-100 dark:hover:bg-dv-500/30 border border-dv-200/80 dark:border-dv-500/35 text-dv-700 dark:text-dv-300 inline-flex items-center gap-1 transition cursor-pointer">
+                <i data-lucide="clipboard-copy" class="w-3 h-3"></i><span>데일리 브리핑 복사</span>
+              </button>
               <button id="btnBriefingAddRot" type="button" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/95 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 border border-black/[0.08] dark:border-white/10 text-ink-800 dark:text-zinc-100 inline-flex items-center gap-1 transition cursor-pointer">
                 <i data-lucide="repeat" class="w-3 h-3 text-dv-500"></i><span>로테이션 관리</span>
               </button>
@@ -931,12 +1156,18 @@
       <!-- Compact Live Campaign Key Issues Strip on Main Briefing Tab -->
       <div class="surface-card rounded-[24px] p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <span class="w-2 h-2 rounded-full bg-dv-500"></span>
             <h3 class="text-sm font-extrabold text-ink-900 dark:text-white">고려은단 핵심 성과 이슈</h3>
             <span id="briefingPerfRange" class="text-[11px] font-semibold text-ink-400 dark:text-zinc-400 num"></span>
+            <span id="briefingDataFreshness" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-ink-50 dark:bg-white/10 text-ink-600 dark:text-zinc-300 border border-black/[0.06] dark:border-white/10"></span>
           </div>
-          <button id="btnBriefingToOverview" type="button" class="text-[11.5px] font-bold text-dv-600 dark:text-dv-400 hover:underline cursor-pointer">성과 요약 자세히 보기 →</button>
+          <div class="flex items-center gap-2">
+            <button id="btnBriefingRefreshSheet" type="button" title="구글 시트에서 최신 일별 성과 데이터 다시 불러오기" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-ink-50 dark:bg-white/5 hover:bg-ink-100 dark:hover:bg-white/10 text-ink-600 dark:text-zinc-300 inline-flex items-center gap-1 transition cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i><span>시트 동기화</span>
+            </button>
+            <button id="btnBriefingToOverview" type="button" class="text-[11.5px] font-bold text-dv-600 dark:text-dv-400 hover:underline cursor-pointer">성과 요약 자세히 보기 →</button>
+          </div>
         </div>
         <div id="briefingPerfIssues" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5"></div>
       </div>
@@ -1926,6 +2157,52 @@
       </div>
 
       <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto custom-scroll">
+        <!-- Section 0: Windows Desktop App (.exe) with Background Tray Notifications -->
+        <div class="rounded-2xl border border-dv-300/70 dark:border-dv-500/35 bg-gradient-to-br from-[#FFF7ED] via-[#FFFFFF] to-[#EEF2FF]/60 dark:from-dv-500/15 dark:via-[#1B1B22] dark:to-indigo-500/10 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
+              <i data-lucide="monitor" class="w-4 h-4 text-dv-600 dark:text-dv-400"></i>
+              <span class="text-xs font-extrabold text-ink-900 dark:text-white">Windows 전용 앱 (.exe) — 트레이 상주 백그라운드 알림</span>
+            </div>
+            <span id="desktopExeStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-dv-500 text-white">추천</span>
+          </div>
+
+          <p class="text-[11.5px] text-ink-600 dark:text-zinc-300 leading-relaxed">
+            <strong>창(X)을 닫아도 시스템 트레이에서 계속 실행</strong>되며, 내 로테이션 차례·당첨·새 일정·구글 시트 신규 실적·마감 리마인더가 <strong>카카오톡 스타일 팝업</strong>으로 화면 우측 하단에 바로 울립니다. (Windows 시작 시 자동 실행 지원)
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <a id="btnDownloadWinInstaller" href="https://github.com/revisince99/dv_eundan/releases/download/desktop-latest/DV-Eundan-Setup.exe" target="_blank" rel="noopener" class="px-3.5 py-2.5 rounded-xl bg-[#141416] hover:bg-black dark:bg-dv-500 dark:hover:bg-dv-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-sm transition">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-dv-400 dark:text-white"></i>
+              <span>설치 파일 (.exe) 다운로드</span>
+            </a>
+            <a id="btnDownloadWinPortable" href="https://github.com/revisince99/dv_eundan/releases/download/desktop-latest/DV-Eundan-Portable.exe" target="_blank" rel="noopener" class="px-3.5 py-2.5 rounded-xl border border-black/[0.1] dark:border-white/15 bg-white dark:bg-white/5 hover:bg-ink-50 dark:hover:bg-white/10 text-ink-800 dark:text-zinc-100 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="package" class="w-3.5 h-3.5 text-indigo-500"></i>
+              <span>무설치 포터블 (.exe)</span>
+            </a>
+          </div>
+
+          <!-- Background Notification Preferences -->
+          <div class="pt-2 border-t border-black/[0.06] dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+            <label class="flex items-center gap-2 p-2 rounded-xl bg-white/80 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] cursor-pointer select-none">
+              <input id="chkPrefBgReminder" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-[#E07A1F]" />
+              <span class="font-semibold text-ink-700 dark:text-zinc-200">09:50·16:30 리마인더</span>
+            </label>
+            <label class="flex items-center gap-2 p-2 rounded-xl bg-white/80 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] cursor-pointer select-none">
+              <input id="chkPrefSheetAlert" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-[#E07A1F]" />
+              <span class="font-semibold text-ink-700 dark:text-zinc-200">시트 갱신 자동 알림</span>
+            </label>
+            <label class="flex items-center gap-2 p-2 rounded-xl bg-white/80 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] cursor-pointer select-none">
+              <input id="chkPrefNotifSoundModal" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-[#E07A1F]" />
+              <span class="font-semibold text-ink-700 dark:text-zinc-200">팝업 알림음 켜기</span>
+            </label>
+          </div>
+
+          <p class="text-[10.5px] text-ink-400 dark:text-zinc-400 leading-relaxed">
+            ※ 대시보드 HTML이 업데이트되어도 앱을 다시 설치할 필요 없이 항상 최신 웹 화면이 자동 반영됩니다.
+          </p>
+        </div>
+
         <!-- Section 1: PWA App Install (Matched to DV 광고 2팀 보고 대시보드) -->
         <div class="rounded-2xl border border-black/[0.07] dark:border-white/[0.09] bg-[#FAFAFC] dark:bg-white/[0.03] p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -3826,8 +4103,11 @@ function doPost(e) {
           document.documentElement.classList.toggle('dark', state.darkMode);
           const ti = document.getElementById('themeIcon');
           if (ti) ti.setAttribute('data-lucide', state.darkMode ? 'sun' : 'moon');
+          if (window.dvDesktop && typeof window.dvDesktop.setTheme === 'function') {
+            try { window.dvDesktop.setTheme(Boolean(state.darkMode)); } catch (_) {}
+          }
         }
-        if (p.activeTab && ['briefing','overview','top5','campaigns','groups','team'].includes(p.activeTab)) state.activeTab = p.activeTab;
+        if (p.activeTab && ['briefing','rotations','overview','top5','campaigns','groups','team'].includes(p.activeTab)) state.activeTab = p.activeTab;
         if (p.selectedType) state.selectedType = p.selectedType;
         if (typeof p.excludeBrand === 'boolean') state.excludeBrand = p.excludeBrand;
         if (p.selectedCampaign) state.selectedCampaign = p.selectedCampaign;
@@ -3967,6 +4247,9 @@ function doPost(e) {
         document.documentElement.classList.toggle('dark', state.darkMode);
         document.getElementById('themeColorMeta').setAttribute('content', state.darkMode ? '#0B0B0F' : '#F6F7F9');
         document.getElementById('themeIcon').setAttribute('data-lucide', state.darkMode ? 'sun' : 'moon');
+        if (window.dvDesktop && typeof window.dvDesktop.setTheme === 'function') {
+          try { window.dvDesktop.setTheme(Boolean(state.darkMode)); } catch (_) {}
+        }
         renderAll();
       });
 
@@ -4134,13 +4417,16 @@ function doPost(e) {
       });
       document.getElementById('btnSyncFromSheet').addEventListener('click', () => fetchFromGoogleSheets(true));
       document.getElementById('btnDisconnectSheet').addEventListener('click', () => {
-        state.sheetUrl = ''; state.sheetMeta = null; state.dataMode = 'summary';
-        state.rawA = DEFAULT_DATA.periodA; state.rawB = DEFAULT_DATA.periodB;
-        state.dailySeriesA = []; state.dailySeriesB = [];
+        state.sheetUrl = ''; state.sheetMeta = null; state.dataMode = 'daily_local';
+        state.localDailyRows = DEFAULT_DAILY_ROWS;
+        state.startA = '2026-11-25'; state.endA = '2026-12-08';
+        state.startB = '2026-12-09'; state.endB = '2026-12-22';
+        syncDateInputs();
+        sliceLocalDailyByDates();
         try { localStorage.removeItem(STORAGE_KEY_SHEET_URL); } catch (e) {}
         document.getElementById('inputSheetUrl').value = '';
-        document.getElementById('sheetConnStatus').textContent = '연결이 해제되었습니다.';
-        renderAll(); showToast('구글 시트 연결을 해제하고 기본 보고서로 복원했습니다.');
+        document.getElementById('sheetConnStatus').textContent = '연결이 해제되었습니다. 내장 일별 데이터(52일)로 표시합니다.';
+        renderAll(); showToast('구글 시트 연결을 해제하고 기본 일별 보고서로 복원했습니다.');
       });
 
       document.getElementById('fileDailyForSheet').addEventListener('change', async e => {
@@ -4384,13 +4670,13 @@ function doPost(e) {
     const DEFAULT_TEAM_DATA = {
       users: [
         { id: 'u1', name: '창훈', role: 'admin', pin: '0000', color: '#E07A1F', active: true, avatar: 'svg:p_star' },
-        { id: 'u2', name: '이민수', role: 'member', pin: '1111', color: '#2563EB', active: true, avatar: 'svg:p_glasses' },
-        { id: 'u3', name: '박서연', role: 'member', pin: '2222', color: '#16A34A', active: true, avatar: 'svg:p_bob' },
-        { id: 'u4', name: '최지훈', role: 'member', pin: '3333', color: '#7C3AED', active: true, avatar: 'svg:p_headset' }
+        { id: 'u2', name: '이민수', role: 'member', pin: '0000', color: '#2563EB', active: true, avatar: 'svg:p_glasses' },
+        { id: 'u3', name: '박서연', role: 'member', pin: '0000', color: '#16A34A', active: true, avatar: 'svg:p_bob' },
+        { id: 'u4', name: '최지훈', role: 'member', pin: '0000', color: '#7C3AED', active: true, avatar: 'svg:p_headset' }
       ],
       rotations: [
         { id: 'rot_daily', title: '데일리 성과 보고', members: ['이민수', '박서연', '최지훈'], currentIndex: 0, lastDoneBy: '최지훈', lastDoneAt: '2026-12-22 18:10', note: '오전 10시 전일자 일별 CSV 업로드 및 요약 공유', cycleType: '매일', customCycle: '' },
-        { id: 'rot_weekend', title: '주말·공휴일 모니터링', members: ['박서연', '최지훈', '이민수', '김팀장'], currentIndex: 0, lastDoneBy: '이민수', lastDoneAt: '2026-12-20 14:30', note: '주말 급등/급락·소진율 1일 2회 점검', cycleType: '주마다', customCycle: '' },
+        { id: 'rot_weekend', title: '주말·공휴일 모니터링', members: ['박서연', '최지훈', '이민수', '창훈'], currentIndex: 0, lastDoneBy: '이민수', lastDoneAt: '2026-12-20 14:30', note: '주말 급등/급락·소진율 1일 2회 점검', cycleType: '주마다', customCycle: '' },
         { id: 'rot_creative', title: '소재·입찰 정기 검수', members: ['최지훈', '이민수', '박서연'], currentIndex: 1, lastDoneBy: '이민수', lastDoneAt: '2026-12-21 16:00', note: '목표 ROAS 미달 그룹 입찰가 및 소재 조정', cycleType: '맘대로', customCycle: '매주 월/목' }
       ],
       events: [
@@ -4398,12 +4684,12 @@ function doPost(e) {
         { id: 'ev_2', date: '2026-12-23', title: '오메가3 목표 ROAS 미달 키워드 입찰가 조정', category: '입찰점검', assignee: '박서연', isDone: false, doneBy: '', doneAt: '', memo: '01_파워링크_오메가3_600% 저효율 그룹 점검' },
         { id: 'ev_3', date: '2026-12-24', title: '크리스마스 연휴 프로모션 소재 ON/OFF 점검', category: '프로모션', assignee: '최지훈', isDone: false, doneBy: '', doneAt: '', memo: '브랜드검색·쇼핑검색 배너 문구 확인' },
         { id: 'ev_4', date: '2026-12-25', title: '성탄절 공휴일 소진율 모니터링', category: '모니터링', assignee: '박서연', isDone: false, doneBy: '', doneAt: '', memo: '주말·공휴일 로테이션 당직' },
-        { id: 'ev_5', date: '2026-12-28', title: '주간 성과 리포트 및 1월 예산안 공유', category: '보고', assignee: '김팀장', isDone: false, doneBy: '', doneAt: '', memo: '12월 4주차 실적 마감 리뷰' },
+        { id: 'ev_5', date: '2026-12-28', title: '주간 성과 리포트 및 1월 예산안 공유', category: '보고', assignee: '창훈', isDone: false, doneBy: '', doneAt: '', memo: '12월 4주차 실적 마감 리뷰' },
         { id: 'ev_6', date: '2026-12-22', title: '12/22 일별 데이터 시트 적재 완료', category: '보고', assignee: '최지훈', isDone: true, doneBy: '최지훈', doneAt: '2026-12-22 18:05', memo: '11/1~12/22 누적 적재 확인' }
       ],
       notices: [
-        { id: 'nt_1', type: '운영 팁', title: '고려은단 데일리 성과 체크 가이드', body: '매일 오전 10시 전까지 전일자 일별 CSV를 시트에 반영하고, 목표 ROAS 미달 그룹 입찰가를 점검해 주세요.', author: '김팀장', createdAt: '2026-12-23', pinned: true, link: '', readBy: ['이민수', '박서연'] },
-        { id: 'nt_2', type: '네이버 이슈', title: '[안내] 연말 프로모션 소재 검수 및 제한 표현 확인', body: '브랜드검색·쇼핑검색 배너 문구 중 최상급 표현 및 가격 표기 오류 여부를 사전 확인해 주세요.', author: '박서연', createdAt: '2026-12-23', pinned: false, link: '', readBy: ['김팀장'] }
+        { id: 'nt_1', type: '운영 팁', title: '고려은단 데일리 성과 체크 가이드', body: '매일 오전 10시 전까지 전일자 일별 CSV를 시트에 반영하고, 목표 ROAS 미달 그룹 입찰가를 점검해 주세요.', author: '창훈', createdAt: '2026-12-23', pinned: true, link: '', readBy: ['이민수', '박서연'] },
+        { id: 'nt_2', type: '네이버 이슈', title: '[안내] 연말 프로모션 소재 검수 및 제한 표현 확인', body: '브랜드검색·쇼핑검색 배너 문구 중 최상급 표현 및 가격 표기 오류 여부를 사전 확인해 주세요.', author: '박서연', createdAt: '2026-12-23', pinned: false, link: '', readBy: ['창훈'] }
       ]
     };
 
@@ -4690,7 +4976,8 @@ function doPost(e) {
         if (TODAY_ISO !== REAL_TODAY_ISO) {
           TODAY_ISO = REAL_TODAY_ISO;
           const d = parseIsoDateLocal(TODAY_ISO);
-          teamState.calSelectedDate = TODAY_ISO;
+          teamState.selectedDate = TODAY_ISO;
+          teamState.bfCalDate = TODAY_ISO;
           teamState.calYear = d.getFullYear();
           teamState.calMonth = d.getMonth();
         }
@@ -4726,7 +5013,8 @@ function doPost(e) {
       if (!isCurrentUserAdmin() || !nextIso || !/^\d{4}-\d{2}-\d{2}$/.test(nextIso)) return;
       TODAY_ISO = nextIso;
       const d = parseIsoDateLocal(TODAY_ISO);
-      teamState.calSelectedDate = TODAY_ISO;
+      teamState.selectedDate = TODAY_ISO;
+      teamState.bfCalDate = TODAY_ISO;
       teamState.calYear = d.getFullYear();
       teamState.calMonth = d.getMonth();
       renderHeaderUser();
@@ -4895,8 +5183,28 @@ function doPost(e) {
     function renderBriefingPerfIssues() {
       const box = document.getElementById('briefingPerfIssues');
       const rangeEl = document.getElementById('briefingPerfRange');
+      const freshEl = document.getElementById('briefingDataFreshness');
       if (!box) return;
       if (rangeEl) rangeEl.textContent = `${state.startB} ~ ${state.endB}`;
+
+      if (freshEl) {
+        const latestDate = state.dataMode === 'google_sheets' && state.sheetMeta && state.sheetMeta.maxDate
+          ? state.sheetMeta.maxDate
+          : (state.endB || '');
+        const isSheet = state.dataMode === 'google_sheets';
+        let ageDays = null;
+        if (latestDate && /^\d{4}-\d{2}-\d{2}$/.test(latestDate)) {
+          ageDays = Math.max(0, Math.round((parseIsoDateLocal(TODAY_ISO) - parseIsoDateLocal(latestDate)) / 86400000));
+        }
+        const stale = ageDays !== null && ageDays >= 2;
+        const srcLabel = isSheet ? '구글 시트 실시간' : '내장 데이터';
+        const ageText = ageDays === null ? '' : (ageDays <= 1 ? ` · 최신(${latestDate.slice(5)})` : ` · ${ageDays}일 경과(${latestDate.slice(5)})`);
+        freshEl.className = stale
+          ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/30'
+          : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-apple-green dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-500/30';
+        freshEl.textContent = `${srcLabel}${ageText}`;
+      }
+
       const allGroups = buildJoinedGroups();
       const camps = buildCampaigns(allGroups);
 
@@ -4910,17 +5218,17 @@ function doPost(e) {
       const cards = [];
       if (missCamps[0]) {
         const w = missCamps[0];
-        cards.push({ tag: '목표 ROAS 미달 시급', tone: 'red', title: w.campaign, metric: `${fmtPct(w.b.roas ?? 0, 0)} / 목표 ${w.targetRoas}%`, sub: `비용 ${fmtCompactWon(w.b.cost)} · 미달 ${missCamps.length}개`, action: 'TARGET_MISS' });
+        cards.push({ tag: '목표 ROAS 미달 시급', tone: 'red', title: w.name, metric: `${fmtPct(w.b.roas ?? 0, 0)} / 목표 ${w.targetRoas}%`, sub: `비용 ${fmtCompactWon(w.b.cost)} · 미달 ${missCamps.length}개`, action: 'TARGET_MISS', campName: w.name });
       }
       if (highRoas[0]) {
         const h = highRoas[0];
-        cards.push({ tag: '고효율 확장 기회', tone: 'green', title: h.campaign, metric: `ROAS ${fmtPct(h.b.roas, 0)}`, sub: `매출 ${fmtCompactWon(h.b.rev)} · 후보 ${highRoas.length}개`, action: 'HIGH_ROAS' });
+        cards.push({ tag: '고효율 확장 기회', tone: 'green', title: h.name, metric: `ROAS ${fmtPct(h.b.roas, 0)}`, sub: `매출 ${fmtCompactWon(h.b.rev)} · 후보 ${highRoas.length}개`, action: 'HIGH_ROAS', campName: h.name });
       }
       if (topRev) {
-        cards.push({ tag: '매출 1위 캠페인', tone: 'amber', title: topRev.campaign, metric: fmtCompactWon(topRev.b.rev), sub: `ROAS ${topRev.b.roas !== null ? fmtPct(topRev.b.roas, 0) : '—'} · 전환 ${fmtInt(topRev.b.conv)}건`, action: 'OVERVIEW' });
+        cards.push({ tag: '매출 1위 캠페인', tone: 'amber', title: topRev.name, metric: fmtCompactWon(topRev.b.rev), sub: `ROAS ${topRev.b.roas !== null ? fmtPct(topRev.b.roas, 0) : '—'} · 전환 ${fmtInt(topRev.b.conv)}건`, action: 'CAMP', campName: topRev.name });
       }
       if (topCost) {
-        cards.push({ tag: '비용 집중 1위', tone: 'blue', title: topCost.campaign, metric: fmtCompactWon(topCost.b.cost), sub: `ROAS ${topCost.b.roas !== null ? fmtPct(topCost.b.roas, 0) : '—'} · 클릭 ${fmtInt(topCost.b.click)}`, action: 'OVERVIEW' });
+        cards.push({ tag: '비용 집중 1위', tone: 'blue', title: topCost.name, metric: fmtCompactWon(topCost.b.cost), sub: `ROAS ${topCost.b.roas !== null ? fmtPct(topCost.b.roas, 0) : '—'} · 클릭 ${fmtInt(topCost.b.click)}`, action: 'CAMP', campName: topCost.name });
       }
       const toneMap = {
         red: 'bg-red-50/70 dark:bg-red-500/10 border-red-200/70 dark:border-red-500/25 text-apple-red',
@@ -4929,19 +5237,30 @@ function doPost(e) {
         blue: 'bg-blue-50/70 dark:bg-blue-500/10 border-blue-200/70 dark:border-blue-500/25 text-apple-blue'
       };
       box.innerHTML = cards.map(c => `
-        <button type="button" data-bp-action="${c.action}" class="btn-bp-issue text-left rounded-2xl border p-3 transition hover:-translate-y-0.5 cursor-pointer ${toneMap[c.tone]}">
+        <button type="button" data-bp-action="${c.action}" data-bp-camp="${escapeHtml(c.campName || '')}" class="btn-bp-issue text-left rounded-2xl border p-3 transition hover:-translate-y-0.5 cursor-pointer ${toneMap[c.tone]}">
           <div class="text-[10px] font-extrabold uppercase tracking-tight">${escapeHtml(c.tag)}</div>
-          <div class="text-xs font-bold text-ink-900 dark:text-white truncate mt-1">${escapeHtml(c.title)}</div>
+          <div class="text-xs font-bold text-ink-900 dark:text-white truncate mt-1" title="${escapeHtml(c.title)}">${escapeHtml(c.title)}</div>
           <div class="text-sm font-extrabold num mt-1">${escapeHtml(c.metric)}</div>
           <div class="text-[10.5px] text-ink-500 dark:text-zinc-400 mt-0.5 truncate num">${escapeHtml(c.sub)}</div>
         </button>
       `).join('');
       box.querySelectorAll('.btn-bp-issue').forEach(btn => btn.addEventListener('click', () => {
         const act = btn.dataset.bpAction;
+        const camp = btn.dataset.bpCamp || '';
         if (act === 'TARGET_MISS' || act === 'HIGH_ROAS') {
           state.statusFilter = act;
           const sel = document.getElementById('selectStatus');
           if (sel) sel.value = act;
+          switchTab('campaigns');
+          renderAll();
+        } else if (act === 'CAMP' && camp) {
+          state.statusFilter = 'ALL';
+          state.searchQuery = camp;
+          const sel = document.getElementById('selectStatus');
+          if (sel) sel.value = 'ALL';
+          const inp = document.getElementById('inputSearch');
+          if (inp) inp.value = camp;
+          document.getElementById('btnClearSearch')?.classList.remove('hidden');
           switchTab('campaigns');
           renderAll();
         } else {
@@ -7534,7 +7853,8 @@ function doPost(e) {
         renderBriefingCalendar();
       });
       document.getElementById('btnBfCalToday')?.addEventListener('click', () => {
-        teamState.calYear = 2026; teamState.calMonth = 11;
+        const td = parseIsoDateLocal(TODAY_ISO);
+        teamState.calYear = td.getFullYear(); teamState.calMonth = td.getMonth();
         teamState.bfCalDate = TODAY_ISO; teamState.bfCalShowAll = false;
         renderBriefingCalendar();
       });
@@ -7695,7 +8015,9 @@ function doPost(e) {
         renderCalendarGrid();
       });
       document.getElementById('btnCalToday').addEventListener('click', () => {
-        teamState.calYear = 2026; teamState.calMonth = 11; teamState.selectedDate = TODAY_ISO; teamState.calFilter = 'DATE';
+        const td = parseIsoDateLocal(TODAY_ISO);
+        teamState.calYear = td.getFullYear(); teamState.calMonth = td.getMonth();
+        teamState.selectedDate = TODAY_ISO; teamState.calFilter = 'DATE';
         renderCalendarGrid(); renderCalendarEvents();
       });
       document.querySelectorAll('.cal-filter-btn').forEach(btn => btn.addEventListener('click', () => {
@@ -7887,8 +8209,148 @@ function doPost(e) {
       rotation: { accent: '#10B981', accent2: '#059669', glow: 'rgba(16,185,129,0.35)', badge: 'ROTATION · 차례', tab: 'rotations', action: '로테이션 보기' },
       event:    { accent: '#3B82F6', accent2: '#6366F1', glow: 'rgba(59,130,246,0.36)', badge: 'CALENDAR · 일정', tab: 'briefing', action: '일정 확인' },
       briefing: { accent: '#E0872F', accent2: '#F59E0B', glow: 'rgba(224,135,47,0.35)', badge: 'DAILY BRIEFING', tab: 'briefing', action: '브리핑 열기' },
+      sheet:    { accent: '#10B981', accent2: '#0EA5E9', glow: 'rgba(16,185,129,0.34)', badge: 'SHEET · 실적 갱신', tab: 'overview', action: '성과 보기' },
+      perf:     { accent: '#EF4444', accent2: '#F97316', glow: 'rgba(239,68,68,0.36)', badge: 'ROAS · 긴급 점검', tab: 'campaigns', action: '캠페인 점검' },
+      reminder: { accent: '#6366F1', accent2: '#8B5CF6', glow: 'rgba(99,102,241,0.35)', badge: 'REMINDER · 마감', tab: 'briefing', action: '업무 체크' },
       system:   { accent: '#64748B', accent2: '#94A3B8', glow: 'rgba(100,116,139,0.32)', badge: 'NOTIFICATION', tab: 'briefing', action: '대시보드 열기' }
     };
+
+    const STORAGE_KEY_NOTIF_LOG = 'dv_krd_notif_history_v1';
+    const STORAGE_KEY_NOTIF_PREFS = 'dv_krd_notif_prefs_v1';
+    const notifPrefs = (() => {
+      const def = { sound: true, dnd: false, bgReminder: true, sheetAlert: true };
+      try { return { ...def, ...(JSON.parse(localStorage.getItem(STORAGE_KEY_NOTIF_PREFS) || '{}') || {}) }; }
+      catch (_) { return def; }
+    })();
+    let notifHistory = (() => {
+      try {
+        const arr = JSON.parse(localStorage.getItem(STORAGE_KEY_NOTIF_LOG) || '[]');
+        return Array.isArray(arr) ? arr.slice(0, 30) : [];
+      } catch (_) { return []; }
+    })();
+    let _lastNotifDedupe = { key: '', ts: 0 };
+
+    function saveNotifPrefs() {
+      try { localStorage.setItem(STORAGE_KEY_NOTIF_PREFS, JSON.stringify(notifPrefs)); } catch (_) {}
+      syncNotifPrefsUI();
+    }
+    function saveNotifHistory() {
+      try { localStorage.setItem(STORAGE_KEY_NOTIF_LOG, JSON.stringify(notifHistory.slice(0, 30))); } catch (_) {}
+    }
+    function syncNotifPrefsUI() {
+      const s1 = document.getElementById('chkNotifSound');
+      const s2 = document.getElementById('chkPrefNotifSoundModal');
+      const dnd = document.getElementById('chkNotifDnd');
+      const rem = document.getElementById('chkPrefBgReminder');
+      const sh = document.getElementById('chkPrefSheetAlert');
+      if (s1) s1.checked = notifPrefs.sound;
+      if (s2) s2.checked = notifPrefs.sound;
+      if (dnd) dnd.checked = notifPrefs.dnd;
+      if (rem) rem.checked = notifPrefs.bgReminder;
+      if (sh) sh.checked = notifPrefs.sheetAlert;
+      const trayPill = document.getElementById('dvTbTrayStatus');
+      if (trayPill) {
+        trayPill.innerHTML = notifPrefs.dnd
+          ? '<span class="dv-tb-dot" style="background:#F59E0B;box-shadow:0 0 0 2px rgba(245,158,11,0.22);"></span><span>방해금지 중</span>'
+          : '<span class="dv-tb-dot"></span><span>트레이 상주</span>';
+      }
+      const modeLbl = document.getElementById('notifBgModeLabel');
+      if (modeLbl) {
+        const isExe = Boolean(window.dvDesktop && window.dvDesktop.isDesktopApp);
+        modeLbl.textContent = isExe
+          ? (notifPrefs.dnd ? '트레이 상주 · 방해금지 활성' : 'Windows 트레이 상주 · 실시간 알림 ON')
+          : '백그라운드 감지 45초 주기 활성';
+      }
+      const exeBadge = document.getElementById('desktopExeStatusBadge');
+      if (exeBadge && window.dvDesktop && window.dvDesktop.isDesktopApp) {
+        exeBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white';
+        exeBadge.textContent = '✓ 앱 실행 중';
+      }
+    }
+    function updateUnreadNotifBadges() {
+      const unread = notifHistory.filter(n => !n.read).length;
+      const hdrBadge = document.getElementById('hdrNotifUnreadBadge');
+      const cntPill = document.getElementById('notifCenterCountPill');
+      const tbBtn = document.getElementById('dvTbUnreadBtn');
+      const tbNum = document.getElementById('dvTbUnreadNum');
+      if (hdrBadge) {
+        hdrBadge.textContent = unread > 99 ? '99+' : String(unread);
+        hdrBadge.classList.toggle('hidden', unread === 0);
+      }
+      if (cntPill) cntPill.textContent = `${unread}건 미확인`;
+      if (tbBtn && tbNum) {
+        tbNum.textContent = String(unread);
+        tbBtn.classList.toggle('hidden', unread === 0);
+      }
+      if (window.dvDesktop && typeof window.dvDesktop.setUnread === 'function') {
+        try { window.dvDesktop.setUnread(unread); } catch (_) {}
+      }
+    }
+    function renderNotifCenter() {
+      const listEl = document.getElementById('notifCenterList');
+      updateUnreadNotifBadges();
+      if (!listEl) return;
+      if (!notifHistory.length) {
+        listEl.innerHTML = `<div class="py-10 px-4 text-center space-y-1.5">
+          <div class="text-xs font-bold text-ink-500 dark:text-zinc-400">아직 도착한 알림이 없습니다</div>
+          <div class="text-[11px] text-ink-400 dark:text-zinc-500">로테이션 차례·당첨·일정·시트 업데이트가 여기에 기록됩니다.</div>
+        </div>`;
+        return;
+      }
+      listEl.innerHTML = notifHistory.map(item => {
+        const th = NOTIFY_THEMES[item.type] || NOTIFY_THEMES.system;
+        const dt = new Date(item.ts);
+        const tsStr = `${String(dt.getMonth() + 1).padStart(2, '0')}/${String(dt.getDate()).padStart(2, '0')} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+        return `<button type="button" data-notif-id="${escapeHtml(item.id)}" class="notif-center-item w-full text-left px-3.5 py-2.5 hover:bg-ink-50/90 dark:hover:bg-white/[0.05] transition flex items-start gap-2.5 cursor-pointer ${item.read ? 'opacity-70' : 'bg-dv-50/35 dark:bg-dv-500/[0.06]'}">
+          <span class="mt-1 w-2 h-2 rounded-full shrink-0" style="background:${item.read ? 'transparent' : th.accent};"></span>
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-extrabold tracking-tight" style="color:${th.accent};">${escapeHtml(item.badge || th.badge)}</span>
+              <span class="text-[10px] text-ink-400 dark:text-zinc-500 num">${tsStr}</span>
+            </div>
+            <div class="text-xs font-bold text-ink-900 dark:text-white truncate">${escapeHtml(item.title)}</div>
+            <div class="text-[11px] text-ink-500 dark:text-zinc-400 line-clamp-2 whitespace-pre-line">${escapeHtml(item.body)}</div>
+          </div>
+        </button>`;
+      }).join('');
+      listEl.querySelectorAll('.notif-center-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = notifHistory.find(x => x.id === btn.dataset.notifId);
+          if (item) {
+            item.read = true;
+            saveNotifHistory();
+            renderNotifCenter();
+            document.getElementById('notifCenterPopover')?.classList.add('hidden');
+            if (item.filterStatus) {
+              state.statusFilter = item.filterStatus;
+              const sel = document.getElementById('selectStatus');
+              if (sel) sel.value = item.filterStatus;
+              switchTab(item.targetTab || 'campaigns');
+              renderAll();
+            } else {
+              switchTab(item.targetTab || 'briefing');
+            }
+          }
+        });
+      });
+    }
+    function recordNotificationItem(title, body, opts = {}) {
+      const th = NOTIFY_THEMES[opts.type] || NOTIFY_THEMES.system;
+      notifHistory.unshift({
+        id: 'nf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type: opts.type || 'system',
+        badge: opts.badge || th.badge,
+        title,
+        body,
+        targetTab: opts.targetTab || th.tab || 'briefing',
+        filterStatus: opts.filterStatus || '',
+        ts: Date.now(),
+        read: false
+      });
+      if (notifHistory.length > 30) notifHistory = notifHistory.slice(0, 30);
+      saveNotifHistory();
+      renderNotifCenter();
+    }
 
     function drawRoundedRectPath(ctx, x, y, w, h, r) {
       const rr = Math.min(r, w / 2, h / 2);
@@ -8096,6 +8558,44 @@ function doPost(e) {
     function sendDesktopNotification(title, body, tag, opts = {}) {
       const th = NOTIFY_THEMES[opts.type] || NOTIFY_THEMES.system;
       const targetTab = opts.targetTab || th.tab || 'briefing';
+      const dedupeKey = `${tag || title}|${body}`;
+      if (_lastNotifDedupe.key === dedupeKey && Date.now() - _lastNotifDedupe.ts < 4000) {
+        return false;
+      }
+      _lastNotifDedupe = { key: dedupeKey, ts: Date.now() };
+
+      // Always record into persistent Notification Center
+      recordNotificationItem(title, body, { ...opts, targetTab });
+
+      // Respect Do-Not-Disturb mode (silent log only, unless forced e.g. manual test)
+      if (notifPrefs.dnd && !opts.force) {
+        return false;
+      }
+
+      if (notifPrefs.sound && !opts.silentSound) {
+        try { playPickerSfx(opts.type === 'pick' || opts.type === 'rotation' ? 'win' : 'tick'); } catch (_) {}
+      }
+
+      // 1) Native Electron Windows Floating Popup (works even when window is closed in System Tray!)
+      const isElectronDesktop = Boolean(window.dvDesktop && typeof window.dvDesktop.notify === 'function');
+      if (isElectronDesktop) {
+        try {
+          window.dvDesktop.notify({
+            kind: opts.type || 'system',
+            badge: opts.badge || th.badge,
+            author: opts.person || 'DV COMPANY X 고려은단',
+            title,
+            body,
+            targetTab,
+            filterStatus: opts.filterStatus || '',
+            actionLabel: opts.actionLabel || th.action || '확인하기',
+            durationMs: opts.durationMs || 8500
+          });
+        } catch (_) {}
+        if (!document.hidden) showInAppDesktopBanner(title, body, opts);
+        return true;
+      }
+
       showInAppDesktopBanner(title, body, opts);
       try {
         if ('Notification' in window && Notification.permission === 'granted') {
@@ -8147,6 +8647,199 @@ function doPost(e) {
       return false;
     }
 
+    function copyDailyBriefingReport() {
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      const dt = parseIsoDateLocal(TODAY_ISO);
+      const dateStr = `${TODAY_ISO} (${days[dt.getDay()]})`;
+
+      const rotLines = teamState.rotations.map(r => {
+        const st = getRotationScheduleState(r, TODAY_ISO);
+        if (st.isOffDay) return `- ${r.title}: 휴무일`;
+        return `- ${r.title}: ${st.curName || '미지정'} (${st.isDone ? '완료' : '진행중'})`;
+      });
+
+      const todayEvs = teamState.events.filter(e => e.date === TODAY_ISO);
+      const evLines = todayEvs.length
+        ? todayEvs.map(e => `- [${e.category || '일정'}] ${e.title} (${e.assignee || '미지정'} · ${e.isDone ? '완료' : '대기'})`)
+        : ['- 등록된 오늘 일정 없음'];
+
+      const allGroups = buildJoinedGroups();
+      const camps = buildCampaigns(allGroups);
+      const tot = aggregateList(allGroups);
+      const missCamps = camps.filter(c => !c.type.includes('브랜드검색') && c.targetRoas !== null && c.b.cost > 0 && (c.b.roas === null || c.b.roas < c.targetRoas))
+        .sort((a, b) => ((b.targetRoas - (b.b.roas ?? 0)) * b.b.cost) - ((a.targetRoas - (a.b.roas ?? 0)) * a.b.cost))
+        .slice(0, 3);
+      const highRoas = camps.filter(c => !c.type.includes('브랜드검색') && c.b.cost >= 300000 && c.b.roas !== null && c.b.roas >= 500)
+        .sort((a, b) => b.b.roas - a.b.roas)
+        .slice(0, 2);
+
+      const lines = [
+        `[DV COMPANY X 고려은단 데일리 브리핑] ${dateStr}`,
+        '',
+        `■ 오늘 로테이션 (${teamState.rotations.length}건)`,
+        ...(rotLines.length ? rotLines : ['- 등록된 로테이션 없음']),
+        '',
+        `■ 오늘 팀 일정 (${todayEvs.length}건)`,
+        ...evLines,
+        '',
+        `■ 고려은단 최근 실적 (${state.startB} ~ ${state.endB})`,
+        `- 총비용: ${fmtCompactWon(tot.b.cost)} | 총매출: ${fmtCompactWon(tot.b.rev)} | ROAS: ${tot.b.roas !== null ? fmtPct(tot.b.roas, 1) : '—'} | 전환: ${fmtInt(tot.b.conv)}건`,
+        ...(missCamps.length ? [
+          `- 목표 ROAS 미달 점검 시급 Top ${missCamps.length}:`,
+          ...missCamps.map(c => `  · ${c.name}: ${fmtPct(c.b.roas ?? 0, 0)} (목표 ${c.targetRoas}% · 비용 ${fmtCompactWon(c.b.cost)})`)
+        ] : ['- 목표 ROAS 미달 캠페인 없음']),
+        ...(highRoas.length ? [
+          `- 고효율 확장 후보:`,
+          ...highRoas.map(c => `  · ${c.name}: ROAS ${fmtPct(c.b.roas, 0)} (매출 ${fmtCompactWon(c.b.rev)})`)
+        ] : [])
+      ];
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('데일리 브리핑 요약이 클립보드에 복사되었습니다.'))
+          .catch(() => {
+            const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); showToast('데일리 브리핑 요약이 복사되었습니다.'); } catch (_) { showToast('복사에 실패했습니다.'); }
+            document.body.removeChild(ta);
+          });
+      } else {
+        const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast('데일리 브리핑 요약이 복사되었습니다.'); } catch (_) { showToast('복사에 실패했습니다.'); }
+        document.body.removeChild(ta);
+      }
+    }
+
+    let _bgHeartbeatTimer = null;
+    let _bgSheetPollTimer = null;
+    let _bgLastSheetSignature = '';
+
+    function checkScheduledWorkdayReminders() {
+      if (!notifPrefs.bgReminder) return;
+      const u = teamState.currentUser;
+      if (!u) return;
+      const now = new Date();
+      const dow = now.getDay();
+      if (dow === 0 || dow === 6) return; // Weekdays only
+      const hm = now.getHours() * 60 + now.getMinutes();
+
+      const myPendingRots = teamState.rotations.filter(r => {
+        const st = getRotationScheduleState(r, TODAY_ISO);
+        return !st.isOffDay && st.curName === u.name && !st.isDone;
+      });
+      const myPendingEvs = teamState.events.filter(e => e.date === TODAY_ISO && !e.isDone && e.assignee === u.name);
+      if (!myPendingRots.length && !myPendingEvs.length) return;
+
+      // 09:50 ~ 10:15 Morning report deadline reminder
+      if (hm >= 9 * 60 + 50 && hm <= 10 * 60 + 15) {
+        const key = `dv_krd_rem_am_${TODAY_ISO}_${u.id}`;
+        try { if (localStorage.getItem(key) === '1') return; } catch (_) {}
+        const summary = [
+          myPendingRots.length ? `로테이션 ${myPendingRots.length}건 (${myPendingRots[0].title})` : '',
+          myPendingEvs.length ? `오늘 일정 ${myPendingEvs.length}건` : ''
+        ].filter(Boolean).join(' · ');
+        sendDesktopNotification(
+          `⏰ ${u.name}님 오전 10시 마감 리마인더`,
+          `아직 미완료된 업무가 있습니다: ${summary}`,
+          key,
+          { type: 'reminder', badge: 'REMINDER · 10:00 마감', person: u.name, targetTab: 'briefing', actionLabel: '브리핑 체크' }
+        );
+        try { localStorage.setItem(key, '1'); } catch (_) {}
+      }
+
+      // 16:30 ~ 17:10 End-of-day wrap-up reminder
+      if (hm >= 16 * 60 + 30 && hm <= 17 * 60 + 10) {
+        const key = `dv_krd_rem_pm_${TODAY_ISO}_${u.id}`;
+        try { if (localStorage.getItem(key) === '1') return; } catch (_) {}
+        const summary = [
+          myPendingRots.length ? `미완료 로테이션 ${myPendingRots.length}건` : '',
+          myPendingEvs.length ? `미완료 일정 ${myPendingEvs.length}건` : ''
+        ].filter(Boolean).join(' · ');
+        sendDesktopNotification(
+          `🔔 ${u.name}님 퇴근 전 미완료 업무 안내`,
+          `${summary} — 완료 처리 후 마무리해 주세요.`,
+          key,
+          { type: 'reminder', badge: 'REMINDER · 퇴근 점검', person: u.name, targetTab: 'briefing', actionLabel: '체크하러 가기' }
+        );
+        try { localStorage.setItem(key, '1'); } catch (_) {}
+      }
+    }
+
+    async function runBackgroundTeamHeartbeat() {
+      // 1) Detect midnight date rollover when app stays open in tray overnight
+      const now = new Date();
+      const liveIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      if (liveIso !== TODAY_ISO && TODAY_ISO === REAL_TODAY_ISO) {
+        // Reload page cleanly on day rollover if in desktop tray so REAL_TODAY_ISO & morning briefing reset cleanly
+        if (window.dvDesktop && typeof window.dvDesktop.reloadApp === 'function') {
+          window.dvDesktop.reloadApp();
+          return;
+        }
+      }
+
+      // 2) Supabase polling fallback (catches any Realtime disconnects after sleep/wake or tray idle)
+      const prevSnap = captureMyTurnSnapshot();
+      const client = ensureSupabaseClient();
+      if (client) {
+        try {
+          if (Object.keys(getPendingSyncMap()).length > 0) {
+            await upsertTeamToSupabase(true);
+          } else {
+            const { data, error } = await client
+              .from(DEFAULT_SUPABASE_CFG.table)
+              .select('users, rotations, events, updated_by, updated_at')
+              .eq('team_id', DEFAULT_SUPABASE_CFG.teamId)
+              .maybeSingle();
+            if (!error && data && Array.isArray(data.users) && data.users.length) {
+              applyCloudTeamPayload(data, true);
+              checkRealtimeTurnNotifications(prevSnap, data.updated_by || '');
+            }
+          }
+        } catch (_) {}
+      }
+
+      // 3) Check scheduled morning/afternoon reminders
+      checkScheduledWorkdayReminders();
+    }
+
+    async function runBackgroundSheetMetaCheck() {
+      if (!state.sheetUrl) return;
+      try {
+        const res = await fetch(`${state.sheetUrl}?action=meta`, { cache: 'no-store' });
+        const meta = await res.json();
+        if (!meta || !meta.ok || !meta.totalRows) return;
+        const sig = `${meta.maxDate || ''}_${meta.totalRows || 0}`;
+        if (!_bgLastSheetSignature) {
+          _bgLastSheetSignature = sig;
+          return;
+        }
+        if (sig !== _bgLastSheetSignature) {
+          _bgLastSheetSignature = sig;
+          await fetchFromGoogleSheets(false, true);
+          if (notifPrefs.sheetAlert) {
+            const camps = buildCampaigns(buildJoinedGroups());
+            const missCnt = camps.filter(c => !c.type.includes('브랜드검색') && c.targetRoas !== null && c.b.cost > 0 && (c.b.roas === null || c.b.roas < c.targetRoas)).length;
+            sendDesktopNotification(
+              `📊 고려은단 최신 실적 업데이트 (${meta.maxDate || '최신'})`,
+              `구글 시트에 새 일별 데이터가 반영되었습니다 (총 ${fmtInt(meta.totalRows)}행)${missCnt > 0 ? `\n목표 ROAS 미달 캠페인 ${missCnt}개 점검 필요` : ''}`,
+              'dv_sheet_' + sig,
+              { type: missCnt > 0 ? 'perf' : 'sheet', badge: 'GOOGLE SHEETS · 갱신', targetTab: missCnt > 0 ? 'campaigns' : 'overview', filterStatus: missCnt > 0 ? 'TARGET_MISS' : '', actionLabel: missCnt > 0 ? '미달 캠페인 보기' : '성과 요약 보기' }
+            );
+          }
+        }
+      } catch (_) {}
+    }
+
+    function startBackgroundNotificationEngine() {
+      if (!_bgHeartbeatTimer) {
+        _bgHeartbeatTimer = setInterval(runBackgroundTeamHeartbeat, 45 * 1000);
+      }
+      if (!_bgSheetPollTimer) {
+        _bgSheetPollTimer = setInterval(runBackgroundSheetMetaCheck, 10 * 60 * 1000);
+      }
+      // Run an initial scheduled reminder check 5 seconds after load
+      setTimeout(checkScheduledWorkdayReminders, 5000);
+    }
+
     function captureMyTurnSnapshot() {
       const u = teamState.currentUser;
       const topPickKey = teamState.rouletteHistory.length
@@ -8167,7 +8860,6 @@ function doPost(e) {
       const latestPick = teamState.rouletteHistory.length ? teamState.rouletteHistory[0] : null;
       const nextPickKey = latestPick ? (latestPick.id || `${latestPick.winner}_${latestPick.at}`) : '';
       if (latestPick && nextPickKey && nextPickKey !== prevSnap.topPickKey) {
-        playPickerSfx('win');
         sendDesktopNotification(
           `🎯 당첨 알림 · ${latestPick.winner}님`,
           `업무: ${latestPick.task}\n오늘 팀 캘린더에 자동 등록되었습니다.`,
@@ -8184,7 +8876,6 @@ function doPost(e) {
       const newRots = teamState.rotations.filter(r => nextSnap.rotIds.has(r.id) && !prevSnap.rotIds.has(r.id));
       const newEvs = teamState.events.filter(e => nextSnap.evIds.has(e.id) && !prevSnap.evIds.has(e.id));
       if (newRots.length) {
-        playPickerSfx('win');
         sendDesktopNotification(
           `🔄 ${u.name}님 로테이션 차례`,
           `${newRots.map(r => r.title).join(', ')}\n완료 후 대시보드에서 [완료 하기]를 눌러주세요.`,
@@ -8192,7 +8883,6 @@ function doPost(e) {
           { type: 'rotation', badge: 'ROTATION · 내 차례', person: u.name, headline: `${u.name}님 차례입니다`, detail: newRots.map(r => r.title).join(', '), targetTab: 'rotations', actionLabel: '로테이션 보기' }
         );
       } else if (newEvs.length) {
-        playPickerSfx('tick');
         sendDesktopNotification(
           `📅 ${u.name}님 새 일정 배정`,
           `${newEvs[0].title}\n일시: ${newEvs[0].date} · 팀 캘린더에서 확인하세요.`,
@@ -8323,15 +9013,136 @@ function doPost(e) {
         const who = teamState.currentUser ? teamState.currentUser.name : '팀원';
         sendDesktopNotification(
           `🔔 ${who}님 알림 테스트`,
-          '로테이션 차례·당첨·새 일정이 생기면\n이렇게 카드 배너와 함께 실시간 안내됩니다.',
+          '로테이션 차례·당첨·새 일정·시트 갱신이 생기면\n창을 닫아도 우측 하단 팝업으로 즉시 안내됩니다.',
           'dv_test_' + Date.now(),
-          { type: 'pick', badge: 'LIVE PREVIEW · 테스트', person: teamState.currentUser ? teamState.currentUser.name : '', headline: `${who}님 알림 정상 작동`, detail: 'DV COMPANY X 고려은단 실시간 알림', targetTab: 'briefing', actionLabel: '브리핑 열기' }
+          { type: 'pick', force: true, badge: 'LIVE PREVIEW · 테스트', person: teamState.currentUser ? teamState.currentUser.name : '', headline: `${who}님 알림 정상 작동`, detail: 'DV COMPANY X 고려은단 실시간 알림', targetTab: 'briefing', actionLabel: '브리핑 열기' }
         );
       });
+
+      // Notification Center, Desktop Titlebar, Briefing Copy, Sheet Refresh & Shortcuts
+      syncNotifPrefsUI();
+      renderNotifCenter();
+
+      const notifBtn = document.getElementById('btnHeaderNotifCenter');
+      const notifPop = document.getElementById('notifCenterPopover');
+      const toggleNotifPop = (e) => {
+        if (e) e.stopPropagation();
+        document.getElementById('briefingWeatherPopover')?.classList.add('hidden');
+        document.getElementById('headerDataPopover')?.classList.add('hidden');
+        notifPop?.classList.toggle('hidden');
+        if (notifPop && !notifPop.classList.contains('hidden')) {
+          renderNotifCenter();
+          if (window.lucide) lucide.createIcons();
+        }
+      };
+      notifBtn?.addEventListener('click', toggleNotifPop);
+      document.getElementById('dvTbUnreadBtn')?.addEventListener('click', toggleNotifPop);
+      document.getElementById('dvTbReloadBtn')?.addEventListener('click', () => {
+        if (window.dvDesktop && typeof window.dvDesktop.reloadApp === 'function') window.dvDesktop.reloadApp();
+        else location.reload();
+      });
+      document.getElementById('btnNotifMarkAllRead')?.addEventListener('click', () => {
+        notifHistory.forEach(n => { n.read = true; });
+        saveNotifHistory();
+        renderNotifCenter();
+      });
+      document.getElementById('btnNotifClearAll')?.addEventListener('click', () => {
+        notifHistory = [];
+        saveNotifHistory();
+        renderNotifCenter();
+      });
+      document.getElementById('btnNotifQuickTest')?.addEventListener('click', () => {
+        document.getElementById('btnTestDesktopNotify')?.click();
+      });
+      document.getElementById('btnNotifOpenSettings')?.addEventListener('click', () => {
+        notifPop?.classList.add('hidden');
+        openInstallAppModal();
+      });
+      document.getElementById('chkNotifSound')?.addEventListener('change', (e) => { notifPrefs.sound = e.target.checked; saveNotifPrefs(); });
+      document.getElementById('chkPrefNotifSoundModal')?.addEventListener('change', (e) => { notifPrefs.sound = e.target.checked; saveNotifPrefs(); });
+      document.getElementById('chkNotifDnd')?.addEventListener('change', (e) => {
+        notifPrefs.dnd = e.target.checked;
+        saveNotifPrefs();
+        if (window.dvDesktop && typeof window.dvDesktop.setDnd === 'function') {
+          try { window.dvDesktop.setDnd(notifPrefs.dnd); } catch (_) {}
+        }
+        showToast(notifPrefs.dnd ? '방해금지 모드가 켜졌습니다 (알림함에는 계속 기록됨)' : '방해금지 모드가 해제되었습니다.');
+      });
+      document.getElementById('chkPrefBgReminder')?.addEventListener('change', (e) => { notifPrefs.bgReminder = e.target.checked; saveNotifPrefs(); });
+      document.getElementById('chkPrefSheetAlert')?.addEventListener('change', (e) => { notifPrefs.sheetAlert = e.target.checked; saveNotifPrefs(); });
+
+      document.addEventListener('click', (e) => {
+        if (notifPop && !notifPop.contains(e.target) && !notifBtn?.contains(e.target) && !document.getElementById('dvTbUnreadBtn')?.contains(e.target)) {
+          notifPop.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('btnCopyDailyBriefing')?.addEventListener('click', copyDailyBriefingReport);
+      document.getElementById('btnBriefingRefreshSheet')?.addEventListener('click', () => {
+        if (state.sheetUrl) fetchFromGoogleSheets(true, false);
+        else { showToast('연결된 구글 시트가 없어 시트 설정 창을 엽니다.'); document.getElementById('btnOpenSheetModal')?.click(); }
+      });
+
+      // Electron Desktop App IPC Listeners (Popup click -> Jump to tab, Tray DND sync, Theme sync)
+      if (window.dvDesktop) {
+        if (typeof window.dvDesktop.setTheme === 'function') {
+          try { window.dvDesktop.setTheme(Boolean(state.darkMode)); } catch (_) {}
+        }
+        if (typeof window.dvDesktop.onNavigate === 'function') {
+          window.dvDesktop.onNavigate(payload => {
+            if (!payload) return;
+            if (payload.filterStatus) {
+              state.statusFilter = payload.filterStatus;
+              const sel = document.getElementById('selectStatus');
+              if (sel) sel.value = payload.filterStatus;
+            }
+            if (payload.targetTab) switchTab(payload.targetTab);
+            if (payload.filterStatus) renderAll();
+          });
+        }
+        if (typeof window.dvDesktop.onDndChanged === 'function') {
+          window.dvDesktop.onDndChanged(isDnd => {
+            notifPrefs.dnd = Boolean(isDnd);
+            saveNotifPrefs();
+          });
+        }
+      }
+
+      // Keyboard shortcuts: '/' search focus, Esc close modals/popovers, Alt+1..7 tab switch
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName || '').toLowerCase();
+        const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable;
+        if (e.key === 'Escape') {
+          notifPop?.classList.add('hidden');
+          document.getElementById('briefingWeatherPopover')?.classList.add('hidden');
+          document.getElementById('headerDataPopover')?.classList.add('hidden');
+          ['installAppModal', 'sheetModal', 'uploadModal', 'pinModal', 'usersModal', 'eventModal', 'rotationModal', 'confirmDeleteModal'].forEach(id => {
+            document.getElementById(id)?.classList.add('hidden');
+          });
+          return;
+        }
+        if (isTyping) return;
+        if (e.key === '/') {
+          const inp = document.getElementById('inputSearch');
+          if (inp && !inp.closest('.hidden')) {
+            e.preventDefault();
+            inp.focus();
+            inp.select();
+          }
+        } else if (e.altKey && e.key >= '1' && e.key <= '7') {
+          const order = ['briefing', 'rotations', 'team', 'overview', 'top5', 'campaigns', 'groups'];
+          const t = order[Number(e.key) - 1];
+          if (t) { e.preventDefault(); switchTab(t); }
+        }
+      });
+
       updateDesktopNotifyUI();
+      startBackgroundNotificationEngine();
 
       if (state.sheetUrl) {
-        fetchFromGoogleSheets(false, true);
+        fetchFromGoogleSheets(false, true).then(() => {
+          if (state.sheetMeta) _bgLastSheetSignature = `${state.sheetMeta.maxDate || ''}_${state.sheetMeta.totalRows || 0}`;
+        });
       }
     });
 

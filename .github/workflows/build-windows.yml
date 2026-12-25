@@ -1,0 +1,70 @@
+name: Build DV Eundan Windows App (.exe)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'desktop-app/**'
+      - '.github/workflows/build-windows.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Verify JS syntax (desktop-app & index.html)
+        shell: pwsh
+        run: |
+          node --check desktop-app/main.js
+          node --check desktop-app/preload.js
+          node -e "const fs=require('fs'),vm=require('vm');const h=fs.readFileSync('index.html','utf8');const re=/<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/gi;let m,i=0;while((m=re.exec(h))){if(m[1].trim()){i++;new vm.Script(m[1],{filename:'index_script_'+i+'.js'});}}console.log('Verified '+i+' inline scripts in index.html OK');"
+
+      - name: Install dependencies
+        working-directory: desktop-app
+        run: npm install
+
+      - name: Build Windows Installer & Portable EXE
+        working-directory: desktop-app
+        run: npm run build
+
+      - name: Upload Windows EXE Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: DV_Eundan_Windows_EXE
+          path: |
+            desktop-app/dist/DV-Eundan-Setup.exe
+            desktop-app/dist/DV-Eundan-Portable.exe
+
+      - name: Publish to GitHub Release (desktop-latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $tag = "desktop-latest"
+          $notes = "DV COMPANY X 고려은단 Windows 전용 데스크톱 앱`n`n- 창(X)을 닫아도 시스템 트레이에 상주하며 실시간 알림 수신`n- 로테이션 차례 · 당첨 · 새 일정 · 구글 시트 실적 갱신 · 마감 리마인더 팝업 지원`n- Windows 시작 시 자동 실행 (트레이 메뉴에서 ON/OFF 가능)`n- 대시보드 업데이트 시 앱 재설치 없이 자동 반영"
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag `
+              "desktop-app/dist/DV-Eundan-Setup.exe" `
+              "desktop-app/dist/DV-Eundan-Portable.exe" `
+              --title "DV COMPANY X 고려은단 Windows 앱 (.exe)" `
+              --notes $notes `
+              --latest
+          } else {
+            gh release upload $tag `
+              "desktop-app/dist/DV-Eundan-Setup.exe" `
+              "desktop-app/dist/DV-Eundan-Portable.exe" `
+              --clobber
+            gh release edit $tag --notes $notes --latest
+          }

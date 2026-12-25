@@ -1,0 +1,57 @@
+{
+  "name": "dv-eundan-desktop",
+  "version": "1.0.0",
+  "description": "DV COMPANY X 고려은단 성과·운영 대시보드 (Windows 트레이 상주 백그라운드 알림 앱)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "kr.dvcompany.eundan.dashboard",
+    "productName": "DV 고려은단",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "popup.html",
+      "assets/**/*"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DV 고려은단",
+      "artifactName": "DV-Eundan-Setup.exe"
+    },
+    "portable": {
+      "artifactName": "DV-Eundan-Portable.exe"
+    }
+  }
+}
