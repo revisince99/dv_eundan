@@ -29,6 +29,14 @@ function getIconPath() {
   return path.join(__dirname, 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png');
 }
 
+function loadFreshDashboard() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  mainWindow.webContents.session.clearCache().catch(() => {}).finally(() => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.loadURL(`${DASHBOARD_URL}?_desktop=1&_t=${Date.now()}`);
+    }
+  });
+}
 function showMainWindow(navigatePayload = null) {
   if (!mainWindow || mainWindow.isDestroyed()) {
     createMainWindow();
@@ -65,8 +73,8 @@ function createMainWindow() {
     }
   });
 
-  // Load live GitHub Pages dashboard (always fresh, no reinstall needed on HTML updates)
-  mainWindow.loadURL(`${DASHBOARD_URL}?_desktop=1&_t=${Date.now()}`);
+  // Load live GitHub Pages dashboard with cache cleared so updates always appear cleanly
+  loadFreshDashboard();
 
   // Open external links (Naver Ads, GitHub Releases, Google Sheets, etc.) in default browser
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
@@ -189,10 +197,8 @@ function updateTrayMenu() {
     {
       label: '최신 데이터 · 버전 새로고침',
       click: () => {
-        if (mainWindow && !mainWindow.isDestroyed()) {
-          mainWindow.loadURL(`${DASHBOARD_URL}?_desktop=1&_t=${Date.now()}`);
-          showMainWindow();
-        }
+        loadFreshDashboard();
+        showMainWindow();
       }
     },
     { type: 'separator' },
@@ -299,9 +305,7 @@ app.whenReady().then(() => {
   });
 
   ipcMain.on('dv:reload-app', () => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.loadURL(`${DASHBOARD_URL}?_desktop=1&_t=${Date.now()}`);
-    }
+    loadFreshDashboard();
   });
 
   ipcMain.on('dv:popup-click', (_e, payload) => {
