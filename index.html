@@ -1161,6 +1161,7 @@
             <h3 class="text-sm font-extrabold text-ink-900 dark:text-white">고려은단 핵심 성과 이슈</h3>
             <span id="briefingPerfRange" class="text-[11px] font-semibold text-ink-400 dark:text-zinc-400 num"></span>
             <span id="briefingDataFreshness" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-ink-50 dark:bg-white/10 text-ink-600 dark:text-zinc-300 border border-black/[0.06] dark:border-white/10"></span>
+            <span id="briefingMissingDateWarn" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 dark:bg-rose-500/15 text-apple-red dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/30"></span>
           </div>
           <div class="flex items-center gap-2">
             <button id="btnBriefingRefreshSheet" type="button" title="구글 시트에서 최신 일별 성과 데이터 다시 불러오기" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-ink-50 dark:bg-white/5 hover:bg-ink-100 dark:hover:bg-white/10 text-ink-600 dark:text-zinc-300 inline-flex items-center gap-1 transition cursor-pointer">
@@ -1446,6 +1447,34 @@
     <!-- VIEW 1: EXECUTIVE OVERVIEW (성과 요약)                   -->
     <!-- ======================================================= -->
     <section id="panel-overview" class="tab-panel hidden space-y-5">
+      <!-- Monthly Budget Pacing & Data Health Bar -->
+      <div id="pacingAndHealthBar" class="grid grid-cols-1 lg:grid-cols-12 gap-4"></div>
+
+      <!-- Daily Anomaly & Attribution Radar (최신일 vs 전일 / 7일평균 등락 이슈) -->
+      <div id="dailyAnomalyRadar" class="surface-card rounded-[24px] p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-ink-900 dark:text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-apple-red animate-pulse"></span>
+              <span>일별 등락 · 이상치 레이더</span>
+              <span id="radarLatestDateBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-dv-50 dark:bg-dv-500/15 text-dv-700 dark:text-dv-300 num">최신일 분석</span>
+            </h2>
+            <p id="radarSubtitle" class="text-[11px] text-ink-400 dark:text-zinc-400 mt-0.5">최신일 기준으로 급락·비용 급증·무전환 누수·상승 기회를 자동 탐지하고 원인을 분해합니다.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="seg-track inline-flex items-center text-[11px]">
+              <button type="button" data-radar-base="prev7" class="radar-base-btn seg-active px-3 py-1 rounded-full transition cursor-pointer">직전 7일 평균 대비</button>
+              <button type="button" data-radar-base="prev1" class="radar-base-btn seg-inactive px-3 py-1 rounded-full transition cursor-pointer">전일(D-1) 대비</button>
+            </div>
+            <button id="btnCopyRadarSummary" type="button" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-ink-50 dark:bg-white/5 hover:bg-ink-100 dark:hover:bg-white/10 text-ink-700 dark:text-zinc-200 border border-black/[0.06] dark:border-white/10 inline-flex items-center gap-1 transition cursor-pointer">
+              <i data-lucide="copy" class="w-3 h-3"></i><span>이슈 복사</span>
+            </button>
+          </div>
+        </div>
+        <div id="radarHeadlineStrip" class="rounded-2xl bg-ink-50/80 dark:bg-white/[0.03] border border-black/[0.05] dark:border-white/[0.07] px-4 py-2.5 text-xs text-ink-700 dark:text-zinc-200 flex flex-wrap items-center justify-between gap-2"></div>
+        <div id="radarGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3"></div>
+      </div>
+
       <!-- Daily Trend Comparison Chart (Shown when Daily data exists, otherwise prompt card) -->
       <div id="dailyTrendSection" class="surface-card rounded-[24px] p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -1481,6 +1510,7 @@
         <div id="dailyTrendCanvasWrap" class="hidden relative h-64 w-full">
           <canvas id="dailyTrendChart"></canvas>
         </div>
+        <div id="trendCalendarEventsStrip" class="hidden mt-3 flex flex-wrap items-center gap-1.5 text-[11px]"></div>
         <div id="dowPatternWrap" class="hidden mt-4 pt-3.5 border-t border-black/[0.05] dark:border-white/[0.06]">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div class="text-xs font-bold text-ink-800 dark:text-zinc-200 flex items-center gap-1.5">
@@ -1503,6 +1533,23 @@
           <span class="text-[11px] text-ink-400 dark:text-zinc-400">유형별 비용 · 매출 · ROAS 변화</span>
         </div>
         <div id="typeBreakdownGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Korea Eundan Product Line Breakdown (제품군별 통합 성과) -->
+      <div id="productLineSection" class="surface-card rounded-[24px] p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-ink-900 dark:text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span>고려은단 제품군(품목)별 통합 성과</span>
+            </h2>
+            <p class="text-[11px] text-ink-400 dark:text-zinc-400 mt-0.5">파워링크·쇼핑검색에 흩어진 동일 품목 캠페인을 하나로 묶어 비교합니다. 카드 클릭 시 해당 제품군 캠페인만 필터링됩니다.</p>
+          </div>
+          <button id="btnCopyProductSummary" type="button" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-dv-50 dark:bg-dv-500/15 hover:bg-dv-100 text-dv-700 dark:text-dv-300 border border-dv-200/80 dark:border-dv-500/30 inline-flex items-center gap-1 transition cursor-pointer">
+            <i data-lucide="clipboard-copy" class="w-3 h-3"></i><span>제품군 요약 복사</span>
+          </button>
+        </div>
+        <div id="productLineGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
 
       <!-- Contribution + Mix Charts -->
@@ -1624,9 +1671,13 @@
     <!-- ======================================================= -->
     <section id="panel-campaigns" class="tab-panel hidden surface-card rounded-[24px] overflow-hidden">
       <div class="px-5 py-3.5 border-b border-black/[0.05] dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="text-ink-500 dark:text-zinc-400 flex items-center gap-2">
+        <div class="text-ink-500 dark:text-zinc-400 flex items-center gap-2 flex-wrap">
           <i data-lucide="info" class="w-3.5 h-3.5 text-dv-500"></i>
-          <span>캠페인 행을 클릭하면 <strong class="text-ink-800 dark:text-zinc-200">소속 광고그룹</strong>이 펼쳐집니다. 목표 ROAS가 표기된 캠페인은 달성 여부가 자동 표시됩니다.</span>
+          <span>캠페인 행을 클릭하면 <strong class="text-ink-800 dark:text-zinc-200">소속 광고그룹</strong>이 펼쳐집니다. 7일 추세선과 전일 대비(DoD)를 한눈에 확인하세요.</span>
+          <span id="productLineFilterChip" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-500/20 text-amber-800 dark:text-amber-200 border border-amber-300/70 dark:border-amber-500/35">
+            <span id="productLineFilterLabel"></span>
+            <button id="btnClearProductLine" type="button" class="hover:text-apple-red font-extrabold cursor-pointer">×</button>
+          </span>
         </div>
         <div class="flex items-center gap-1.5">
           <button id="btnExpandAll" type="button" class="px-3 py-1.5 rounded-full border border-black/[0.07] dark:border-white/10 bg-white dark:bg-white/5 text-ink-700 dark:text-zinc-200 hover:bg-ink-50 font-semibold">모두 펼치기</button>
@@ -1634,11 +1685,12 @@
         </div>
       </div>
       <div class="overflow-x-auto custom-scroll">
-        <table class="w-full text-left border-collapse min-w-[1080px]">
+        <table class="w-full text-left border-collapse min-w-[1220px]">
           <thead>
             <tr class="bg-ink-50/70 dark:bg-white/[0.03] border-b border-black/[0.05] dark:border-white/[0.06] text-[11px] font-semibold text-ink-500 dark:text-zinc-400">
               <th class="py-3 pl-5 pr-2 w-8"></th>
               <th class="py-3 px-2 cursor-pointer hover:text-dv-600 select-none" data-sort-camp="name">캠페인 / 유형 <span class="sort-ind"></span></th>
+              <th class="py-3 px-2 text-center w-[112px]">7일 추세 · 전일</th>
               <th class="py-3 px-2 text-right cursor-pointer hover:text-dv-600 select-none" data-sort-camp="costB">총비용 (조회 / 증감) <span class="sort-ind"></span></th>
               <th class="py-3 px-2 text-right cursor-pointer hover:text-dv-600 select-none" data-sort-camp="revB">전환매출액 (조회 / 증감) <span class="sort-ind"></span></th>
               <th class="py-3 px-2 text-right cursor-pointer hover:text-dv-600 select-none" data-sort-camp="revDiff">매출 증감액 <span class="sort-ind"></span></th>
@@ -1646,7 +1698,7 @@
               <th class="py-3 px-2 text-right cursor-pointer hover:text-dv-600 select-none" data-sort-camp="convB">전환수 <span class="sort-ind"></span></th>
               <th class="py-3 px-2 text-right cursor-pointer hover:text-dv-600 select-none" data-sort-camp="cpcB">평균 CPC <span class="sort-ind"></span></th>
               <th class="py-3 px-2 text-right cursor-pointer hover:text-dv-600 select-none" data-sort-camp="cvrB">CVR <span class="sort-ind"></span></th>
-              <th class="py-3 pl-2 pr-5 text-center w-16">상세</th>
+              <th class="py-3 pl-2 pr-5 text-center w-24">액션</th>
             </tr>
           </thead>
           <tbody id="campaignTableBody" class="divide-y divide-black/[0.04] dark:divide-white/[0.05] text-xs"></tbody>
@@ -1783,11 +1835,19 @@
     <div id="drawerBackdrop" class="drawer-backdrop fixed inset-0 bg-black/45 backdrop-blur-[2px] opacity-0"></div>
     <div id="drawerPanel" class="drawer-panel fixed inset-y-0 right-0 w-full max-w-2xl bg-white dark:bg-[#141418] shadow-2xl translate-x-full flex flex-col border-l border-black/[0.06] dark:border-white/10">
       <div class="px-6 py-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-start justify-between gap-3 bg-ink-50/60 dark:bg-white/[0.02]">
-        <div class="min-w-0">
+        <div class="min-w-0 flex-1">
           <div id="drawerSubtitle" class="text-[11px] font-bold text-dv-600 dark:text-dv-400"></div>
           <h2 id="drawerTitle" class="text-base sm:text-lg font-bold text-ink-900 dark:text-white truncate mt-0.5"></h2>
+          <div class="mt-2 flex flex-wrap items-center gap-1.5">
+            <button id="btnDrawerAddTask" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-500/20 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-500/35 inline-flex items-center gap-1 transition cursor-pointer">
+              <i data-lucide="calendar-plus" class="w-3 h-3"></i><span>이슈 → 팀 할일 등록</span>
+            </button>
+            <button id="btnDrawerEditTargetRoas" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/35 inline-flex items-center gap-1 transition cursor-pointer">
+              <i data-lucide="target" class="w-3 h-3"></i><span id="drawerTargetRoasBtnLabel">목표 ROAS 설정</span>
+            </button>
+          </div>
         </div>
-        <button id="btnCloseDrawer" type="button" class="w-8 h-8 rounded-full text-ink-400 hover:text-ink-800 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center transition">
+        <button id="btnCloseDrawer" type="button" class="w-8 h-8 rounded-full text-ink-400 hover:text-ink-800 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center transition shrink-0">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -2403,7 +2463,21 @@ function doGet(e) {
     const minDate = dates[0] || '', maxDate = dates[dates.length - 1] || '';
 
     if (action === 'meta') {
-      return jsonOut({ ok: true, totalRows: vals.length, minDate, maxDate, dateCount: dates.length });
+      return jsonOut({ ok: true, totalRows: vals.length, minDate, maxDate, dateCount: dates.length, dates });
+    }
+
+    if (action === 'daily_rows') {
+      const days = Math.min(90, Math.max(7, Number(e.parameter.days) || 60));
+      const cutIdx = Math.max(0, dates.length - days);
+      const minCut = e.parameter.start || dates[cutIdx] || minDate;
+      const maxCut = e.parameter.end || maxDate;
+      const outRows = [];
+      vals.forEach(r => {
+        const d = normDate(r[0]);
+        if (!d || d < minCut || d > maxCut) return;
+        outRows.push([d, String(r[1] || ''), String(r[2] || ''), String(r[3] || ''), Number(r[4])||0, Number(r[5])||0, Number(r[6])||0, Number(r[7])||0, Number(r[8])||0]);
+      });
+      return jsonOut({ ok: true, minDate: minCut, maxDate: maxCut, rows: outRows, totalRows: vals.length });
     }
 
     const sA = e.parameter.startA || minDate, eA = e.parameter.endA || maxDate;
@@ -2516,6 +2590,8 @@ function doPost(e) {
       selectedType: 'ALL',
       excludeBrand: false,
       selectedCampaign: 'ALL',
+      selectedProductLine: 'ALL',
+      radarBase: 'prev7',
       statusFilter: 'ALL',
       minCost: 0,
       searchQuery: '',
@@ -2564,9 +2640,45 @@ function doPost(e) {
       return t.includes(q) || toChosung(t).includes(toChosung(q));
     }
 
+    function getCustomTargetRoasMap() {
+      return (typeof teamState !== 'undefined' && teamState.dashMeta && teamState.dashMeta.targetRoasOverrides) || {};
+    }
+
     function parseTargetRoas(name) {
+      const overrides = getCustomTargetRoasMap();
+      if (overrides && Object.prototype.hasOwnProperty.call(overrides, name)) {
+        const ov = Number(overrides[name]);
+        if (Number.isFinite(ov) && ov > 0) return ov;
+        if (overrides[name] === 0) return null;
+      }
       const m = String(name).match(/(\d{2,4})%/);
       return m ? Number(m[1]) : null;
+    }
+
+    const PRODUCT_LINE_ORDER = [
+      '비타민C 라인',
+      '오메가3 라인',
+      '루테인 라인',
+      '멀티비타민 라인',
+      '키즈 라인',
+      '관절·콘드로이친',
+      '홍삼·기능성 기타',
+      '브랜드·메인·전상품'
+    ];
+
+    function classifyProductLine(campaignName, type) {
+      const nm = String(campaignName || '');
+      const tp = String(type || '');
+      if (tp.includes('브랜드검색') || nm.includes('브랜드검색') || nm.includes('신제품검색') || nm.includes('브랜드형') || nm.includes('네이버 메인') || nm.includes('네이버 뉴스') || nm.includes('스토어탭') || nm.includes('전상품')) {
+        return '브랜드·메인·전상품';
+      }
+      if (nm.includes('키즈')) return '키즈 라인';
+      if (nm.includes('오메가3') || nm.includes('오메가')) return '오메가3 라인';
+      if (nm.includes('루테인') || nm.includes('지아잔틴') || nm.includes('아스잔틴')) return '루테인 라인';
+      if (nm.includes('멀티비타민') || nm.includes('올인원')) return '멀티비타민 라인';
+      if (nm.includes('비타민C') || nm.includes('비타민c') || nm.includes('메가도스') || nm.includes('속편한비타민') || nm.includes('리포좀')) return '비타민C 라인';
+      if (nm.includes('콘드로이친') || nm.includes('관절') || nm.includes('연골') || nm.includes('MSM')) return '관절·콘드로이친';
+      return '홍삼·기능성 기타';
     }
 
     function calcMetrics(imp, click, cost, conv, rev) {
@@ -2678,6 +2790,7 @@ function doPost(e) {
         if (state.excludeBrand && g.type.includes('브랜드검색')) return false;
         if (state.selectedType !== 'ALL' && g.type !== state.selectedType) return false;
         if (state.selectedCampaign !== 'ALL' && g.campaign !== state.selectedCampaign) return false;
+        if (state.selectedProductLine && state.selectedProductLine !== 'ALL' && classifyProductLine(g.campaign, g.type) !== state.selectedProductLine) return false;
         if (state.minCost > 0 && Math.max(g.a.cost, g.b.cost) < state.minCost) return false;
         if (q && !matchesKoreanQuery(`${g.campaign} ${g.group} ${g.type}`, q)) return false;
         if (state.statusFilter === 'TARGET_MISS' && !(g.targetRoas !== null && g.b.cost > 0 && (g.b.roas === null || g.b.roas < g.targetRoas))) return false;
@@ -2953,12 +3066,76 @@ function doPost(e) {
           ];
 
       if (trendChartInst) trendChartInst.destroy();
+
+      // Map team calendar events onto displayed chart dates for pin markers & tooltip context
+      const evByDate = new Map();
+      if (typeof teamState !== 'undefined' && Array.isArray(teamState.events)) {
+        teamState.events.forEach(ev => {
+          if (!ev || !ev.date) return;
+          if (!evByDate.has(ev.date)) evByDate.set(ev.date, []);
+          evByDate.get(ev.date).push(ev);
+        });
+      }
+      const chartDatesB = labels.map((_, i) => sB[i] ? sB[i].date : '');
+      const pinColorByCat = { '프로모션': '#EC4899', '입찰점검': '#F59E0B', '보고': '#3B82F6', '모니터링': '#10B981' };
+      const dvCalendarPinPlugin = {
+        id: 'dvCalendarPinPlugin',
+        afterDatasetsDraw(chart) {
+          const { ctx, chartArea, scales } = chart;
+          if (!chartArea || !scales || !scales.x) return;
+          ctx.save();
+          chartDatesB.forEach((iso, idx) => {
+            const evs = evByDate.get(iso);
+            if (!evs || !evs.length) return;
+            const x = scales.x.getPixelForValue(idx);
+            if (x < chartArea.left - 2 || x > chartArea.right + 2) return;
+            const col = pinColorByCat[evs[0].category] || '#6366F1';
+            ctx.beginPath();
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = col + '77';
+            ctx.lineWidth = 1.3;
+            ctx.moveTo(x, chartArea.top + 8);
+            ctx.lineTo(x, chartArea.bottom);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.arc(x, chartArea.top + 6, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = col;
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = state.darkMode ? '#18181D' : '#FFFFFF';
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+      };
+
+      const rangeEvents = [];
+      chartDatesB.forEach(iso => {
+        const evs = evByDate.get(iso);
+        if (evs && evs.length) evs.forEach(ev => rangeEvents.push(ev));
+      });
+      const pinStrip = document.getElementById('trendCalendarEventsStrip');
+      if (pinStrip) {
+        if (rangeEvents.length > 0) {
+          pinStrip.innerHTML = `<span class="text-[10.5px] font-bold text-ink-400 dark:text-zinc-400 mr-1">기간 내 캘린더 이슈:</span>` + rangeEvents.slice(0, 8).map(ev => {
+            const col = pinColorByCat[ev.category] || '#6366F1';
+            return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-ink-50 dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/10 text-[10.5px] text-ink-700 dark:text-zinc-200" title="${escapeHtml(ev.memo || ev.title)}"><span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${col};"></span><span class="font-bold num">${escapeHtml(ev.date.slice(5))}</span><span class="truncate max-w-[160px]">${escapeHtml(ev.title)}</span></span>`;
+          }).join('');
+          pinStrip.classList.remove('hidden');
+        } else {
+          pinStrip.innerHTML = '';
+          pinStrip.classList.add('hidden');
+        }
+      }
+
       trendChartInst = new Chart(document.getElementById('dailyTrendChart').getContext('2d'), {
         type: 'line',
         data: {
           labels,
           datasets: chartDatasets
         },
+        plugins: [dvCalendarPinPlugin],
         options: {
           responsive: true, maintainAspectRatio: false,
           plugins: {
@@ -2977,6 +3154,13 @@ function doPost(e) {
                   if (m === 'roas') return `${ctx.dataset.label}: ${v}%`;
                   if (m === 'conv') return `${ctx.dataset.label}: ${fmtInt(v)}건`;
                   return `${ctx.dataset.label}: ${fmtWon(v)}`;
+                },
+                afterBody: items => {
+                  const idx = items[0] ? items[0].dataIndex : -1;
+                  const db = chartDatesB[idx];
+                  const evs = db ? evByDate.get(db) : null;
+                  if (!evs || !evs.length) return [];
+                  return ['', '📌 팀 캘린더 이슈:', ...evs.slice(0, 3).map(ev => ` • [${ev.category || '일정'}] ${ev.title}`)];
                 }
               }
             }
@@ -3539,18 +3723,83 @@ function doPost(e) {
       });
     }
 
+    function buildCampaignSparklineMap() {
+      const map = new Map();
+      const rows = state.localDailyRows;
+      if (!Array.isArray(rows) || !rows.length) return map;
+      const dateSet = new Set();
+      rows.forEach(r => { if (r[0]) dateSet.add(r[0]); });
+      const allDates = Array.from(dateSet).sort();
+      if (!allDates.length) return map;
+      const last7 = allDates.slice(-7);
+      const last7Set = new Set(last7);
+
+      const agg = new Map();
+      rows.forEach(r => {
+        if (!last7Set.has(r[0])) return;
+        const ck = `${r[1]}|||${r[2]}`;
+        if (!agg.has(ck)) agg.set(ck, new Map());
+        const dMap = agg.get(ck);
+        if (!dMap.has(r[0])) dMap.set(r[0], { cost: 0, rev: 0 });
+        const t = dMap.get(r[0]);
+        t.cost += Number(r[6]) || 0;
+        t.rev += Number(r[8]) || 0;
+      });
+
+      agg.forEach((dMap, ck) => {
+        const series = last7.map(d => {
+          const v = dMap.get(d) || { cost: 0, rev: 0 };
+          return { date: d, cost: v.cost, rev: v.rev, roas: v.cost > 0 ? (v.rev / v.cost) * 100 : 0 };
+        });
+        const cur = series[series.length - 1];
+        const prev = series.length >= 2 ? series[series.length - 2] : null;
+        const dodRevPct = (prev && prev.rev > 0) ? ((cur.rev - prev.rev) / prev.rev) * 100 : null;
+        const dodRoasDiff = (prev && prev.cost > 0 && cur.cost > 0) ? (cur.roas - prev.roas) : null;
+        map.set(ck, { series, cur, prev, dodRevPct, dodRoasDiff });
+      });
+      return map;
+    }
+
+    function renderMiniSparklineSvg(series) {
+      if (!series || series.length < 2) return '<span class="text-[10px] text-ink-300">—</span>';
+      const vals = series.map(x => x.rev);
+      const maxV = Math.max(1, ...vals);
+      const minV = Math.min(...vals);
+      const span = Math.max(1, maxV - minV);
+      const W = 62, H = 20, pad = 2;
+      const pts = vals.map((v, i) => {
+        const x = pad + (i / (vals.length - 1)) * (W - pad * 2);
+        const y = H - pad - ((v - minV) / span) * (H - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      const first = vals[0], last = vals[vals.length - 1];
+      const stroke = last > first * 1.05 ? '#16A34A' : last < first * 0.95 ? '#E11D48' : '#E07A1F';
+      const lastPt = pts.split(' ').pop().split(',');
+      return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="inline-block overflow-visible" aria-hidden="true"><polyline fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/><circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="2.2" fill="${stroke}"/></svg>`;
+    }
+
     function renderCampaignTable(filteredCampaigns) {
       updateSortIndicators('data-sort-camp', state.campSort);
+      const chip = document.getElementById('productLineFilterChip');
+      const chipLbl = document.getElementById('productLineFilterLabel');
+      if (chip && chipLbl) {
+        const hasPl = state.selectedProductLine && state.selectedProductLine !== 'ALL';
+        chip.classList.toggle('hidden', !hasPl);
+        if (hasPl) chipLbl.textContent = `제품군: ${state.selectedProductLine}`;
+      }
+
       const sorted = sortItems(filteredCampaigns, state.campSort, true);
       const tbody = document.getElementById('campaignTableBody');
-      if (sorted.length === 0) { tbody.innerHTML = '<tr><td colspan="10" class="py-12 text-center text-ink-400">조건에 맞는 캠페인이 없습니다.</td></tr>'; return; }
+      if (sorted.length === 0) { tbody.innerHTML = '<tr><td colspan="11" class="py-12 text-center text-ink-400">조건에 맞는 캠페인이 없습니다.</td></tr>'; return; }
 
+      const sparkMap = buildCampaignSparklineMap();
       const maxRev = Math.max(1, ...sorted.map(c => c.b.rev));
       const campTot = aggregateList(sorted.flatMap(c => c.groups));
       const rows = [`
         <tr class="bg-dv-50/70 dark:bg-dv-500/10 border-b border-dv-200/70 dark:border-dv-500/20 font-bold">
           <td class="py-3 pl-5 pr-2 text-dv-600 dark:text-dv-400 text-[11px]">Σ</td>
           <td class="py-3 px-2"><span class="text-xs font-extrabold text-ink-900 dark:text-white">전체 합계</span> <span class="text-[11px] font-medium text-ink-500 dark:text-zinc-400 ml-1">(${sorted.length}개 캠페인)</span></td>
+          <td class="py-3 px-2 text-center text-[10px] text-ink-400">7일 추이</td>
           <td class="py-3 px-2 text-right num"><div class="text-ink-900 dark:text-white">${fmtCompactWon(campTot.b.cost)}</div>${state.compareEnabled ? `<div class="text-[10px] text-ink-400 font-normal">이전 ${fmtCompactWon(campTot.a.cost)}</div>` : ''}</td>
           <td class="py-3 px-2 text-right num"><div class="text-ink-900 dark:text-white">${fmtCompactWon(campTot.b.rev)}</div>${state.compareEnabled ? `<div class="text-[10px] text-ink-400 font-normal">이전 ${fmtCompactWon(campTot.a.rev)}</div>` : ''}</td>
           <td class="py-3 px-2 text-right num">${state.compareEnabled ? `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${campTot.revDiff >= 0 ? 'bg-emerald-500/15 text-apple-green dark:text-emerald-300' : 'bg-rose-500/15 text-apple-red dark:text-rose-300'}">${campTot.revDiff > 0 ? '+' : ''}${fmtCompactWon(campTot.revDiff)}</span>` : '<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-dv-500/15 text-dv-700 dark:text-dv-300">100.0%</span>'}</td>
@@ -3566,15 +3815,21 @@ function doPost(e) {
         const revBarW = Math.max(2, Math.round((c.b.rev / maxRev) * 100));
         const revPillCls = c.revDiff > 0 ? 'bg-emerald-500/10 text-apple-green dark:text-emerald-300' : c.revDiff < 0 ? 'bg-rose-500/10 text-apple-red dark:text-rose-300' : 'text-ink-400';
         const targetBadge = (c.targetRoas !== null && c.b.roas !== null)
-          ? (c.b.roas >= c.targetRoas ? '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-apple-green dark:text-emerald-400">목표달성</span>' : '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-rose-50 dark:bg-rose-500/15 text-apple-red dark:text-rose-400">목표미달</span>') : '';
+          ? (c.b.roas >= c.targetRoas ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-apple-green dark:text-emerald-400">목표 ${c.targetRoas}% 달성</span>` : `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-rose-50 dark:bg-rose-500/15 text-apple-red dark:text-rose-400">목표 ${c.targetRoas}% 미달</span>`) : '';
+        const sp = sparkMap.get(c.key);
+        const sparkSvg = sp ? renderMiniSparklineSvg(sp.series) : '<span class="text-[10px] text-ink-300">—</span>';
+        const dodText = (sp && sp.dodRevPct !== null)
+          ? `<span class="text-[9.5px] font-bold num ${sp.dodRevPct >= 0 ? 'text-apple-green dark:text-emerald-400' : 'text-apple-red dark:text-rose-400'}">전일 ${sp.dodRevPct >= 0 ? '+' : ''}${Math.round(sp.dodRevPct)}%</span>`
+          : `<span class="text-[9.5px] text-ink-400 num">${sp && sp.cur ? fmtCompactWon(sp.cur.rev) : '—'}</span>`;
 
         rows.push(`
           <tr data-camp-key="${escapeHtml(c.key)}" class="camp-row hover:bg-dv-50/40 dark:hover:bg-white/[0.04] cursor-pointer transition ${isOpen ? 'bg-dv-50/30 dark:bg-white/[0.03]' : ''}">
             <td class="py-3.5 pl-5 pr-2 text-ink-400"><i data-lucide="${isOpen ? 'chevron-down' : 'chevron-right'}" class="w-4 h-4"></i></td>
-            <td class="py-3.5 px-2 max-w-[290px]">
+            <td class="py-3.5 px-2 max-w-[280px]">
               <div class="flex items-center gap-1.5 flex-wrap">${getTypeBadge(c.type)}<span class="text-[10px] text-ink-400 num">${c.groupCount}그룹</span>${targetBadge}</div>
               <div class="font-bold text-ink-900 dark:text-white mt-1 truncate" title="${escapeHtml(c.name)}">${escapeHtml(c.name)}</div>
             </td>
+            <td class="py-3.5 px-2 text-center"><div class="flex flex-col items-center gap-0.5">${sparkSvg}${dodText}</div></td>
             <td class="py-3.5 px-2 text-right num"><div class="font-bold text-ink-900 dark:text-white">${fmtCompactWon(c.b.cost)}</div>${state.compareEnabled ? `<div class="flex items-center justify-end gap-1 mt-0.5"><span class="text-[10px] text-ink-400">${fmtCompactWon(c.a.cost)}</span>${fmtDeltaBadge(c.costDiff, c.costPct)}</div>` : ''}</td>
             <td class="py-3.5 px-2 text-right num"><div class="font-bold text-ink-900 dark:text-white">${fmtCompactWon(c.b.rev)}</div><div class="mt-1 h-1 w-full bg-black/[0.05] dark:bg-white/[0.08] rounded-full overflow-hidden"><div class="h-full bg-dv-500 rounded-full" style="width:${revBarW}%"></div></div>${state.compareEnabled ? `<div class="flex items-center justify-end gap-1 mt-1"><span class="text-[10px] text-ink-400">${fmtCompactWon(c.a.rev)}</span>${fmtDeltaBadge(c.revDiff, c.revPct)}</div>` : ''}</td>
             <td class="py-3.5 px-2 text-right num">${state.compareEnabled ? `<span class="inline-block px-2 py-0.5 rounded-full font-bold ${revPillCls}">${c.revDiff > 0 ? '+' : ''}${fmtCompactWon(c.revDiff)}</span>` : `<span class="inline-block px-2 py-0.5 rounded-full font-semibold bg-dv-50 dark:bg-dv-500/15 text-dv-700 dark:text-dv-300">${campTot.b.rev > 0 ? ((c.b.rev / campTot.b.rev) * 100).toFixed(1) + '%' : '0.0%'}</span>`}</td>
@@ -3582,7 +3837,12 @@ function doPost(e) {
             <td class="py-3.5 px-2 text-right num"><div class="font-semibold text-ink-800 dark:text-zinc-200">${fmtInt(c.b.conv)}</div>${state.compareEnabled ? `<div class="text-[10px] ${c.convDiff >= 0 ? 'text-apple-green dark:text-emerald-400' : 'text-apple-red dark:text-rose-400'}">${c.convDiff >= 0 ? '+' : ''}${fmtInt(c.convDiff)}</div>` : ''}</td>
             <td class="py-3.5 px-2 text-right num"><div class="font-semibold text-ink-800 dark:text-zinc-200">${fmtWon(c.b.cpc)}</div>${state.compareEnabled ? `<div class="text-[10px] ${c.cpcDiff <= 0 ? 'text-apple-green dark:text-emerald-400' : 'text-apple-red dark:text-rose-400'}">${c.cpcDiff >= 0 ? '+' : ''}${fmtInt(c.cpcDiff)}원</div>` : ''}</td>
             <td class="py-3.5 px-2 text-right num"><div class="font-semibold text-ink-800 dark:text-zinc-200">${fmtPct(c.b.cvr, 1)}</div>${state.compareEnabled ? `<div class="text-[10px] ${c.cvrDiff >= 0 ? 'text-apple-green dark:text-emerald-400' : 'text-apple-red dark:text-rose-400'}">${c.cvrDiff >= 0 ? '+' : ''}${c.cvrDiff.toFixed(1)}%p</div>` : ''}</td>
-            <td class="py-3.5 pl-2 pr-5 text-center"><button type="button" data-detail-camp="${escapeHtml(c.key)}" class="btn-camp-detail px-2.5 py-1 rounded-full text-[11px] font-semibold bg-ink-100 dark:bg-white/10 text-ink-800 dark:text-zinc-200 hover:bg-[#141416] hover:text-white dark:hover:bg-dv-500 transition">분석</button></td>
+            <td class="py-3.5 pl-2 pr-5 text-center">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" data-detail-camp="${escapeHtml(c.key)}" class="btn-camp-detail px-2.5 py-1 rounded-full text-[11px] font-semibold bg-ink-100 dark:bg-white/10 text-ink-800 dark:text-zinc-200 hover:bg-[#141416] hover:text-white dark:hover:bg-dv-500 transition cursor-pointer">분석</button>
+                <button type="button" data-task-camp="${escapeHtml(c.key)}" title="이 캠페인 이슈를 팀 할일/캘린더에 등록" class="btn-camp-task w-7 h-7 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white inline-flex items-center justify-center transition cursor-pointer"><i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </td>
           </tr>
         `);
 
@@ -3592,7 +3852,8 @@ function doPost(e) {
             rows.push(`
               <tr data-grp-key="${escapeHtml(g.key)}" class="child-grp-row bg-ink-50/70 dark:bg-white/[0.025] hover:bg-dv-50/50 dark:hover:bg-white/[0.05] cursor-pointer transition border-l-2 border-dv-500">
                 <td class="py-2.5 pl-5 pr-2"></td>
-                <td class="py-2.5 px-2 pl-5 max-w-[290px]"><div class="flex items-center text-ink-700 dark:text-zinc-300 font-medium truncate" title="${escapeHtml(g.group)}"><span class="text-ink-300 mr-1.5">└</span><span class="truncate">${escapeHtml(g.group)}</span>${st}</div></td>
+                <td class="py-2.5 px-2 pl-5 max-w-[280px]"><div class="flex items-center text-ink-700 dark:text-zinc-300 font-medium truncate" title="${escapeHtml(g.group)}"><span class="text-ink-300 mr-1.5">└</span><span class="truncate">${escapeHtml(g.group)}</span>${st}</div></td>
+                <td class="py-2.5 px-2 text-center text-[10px] text-ink-300">—</td>
                 <td class="py-2.5 px-2 text-right num"><div class="text-ink-800 dark:text-zinc-200">${fmtCompactWon(g.b.cost)}</div>${state.compareEnabled ? `<div class="text-[10px] text-ink-400">${fmtCompactWon(g.a.cost)}</div>` : ''}</td>
                 <td class="py-2.5 px-2 text-right num"><div class="text-ink-900 dark:text-white font-semibold">${fmtCompactWon(g.b.rev)}</div>${state.compareEnabled ? `<div class="text-[10px] text-ink-400">${fmtCompactWon(g.a.rev)}</div>` : ''}</td>
                 <td class="py-2.5 px-2 text-right num">${state.compareEnabled ? `<span class="font-semibold ${g.revDiff > 0 ? 'text-apple-green dark:text-emerald-400' : g.revDiff < 0 ? 'text-apple-red dark:text-rose-400' : 'text-ink-400'}">${g.revDiff > 0 ? '+' : ''}${fmtCompactWon(g.revDiff)}</span>` : `<span class="text-ink-500 dark:text-zinc-400">${c.b.rev > 0 ? ((g.b.rev / c.b.rev) * 100).toFixed(1) + '%' : '0.0%'}</span>`}</td>
@@ -3611,12 +3872,23 @@ function doPost(e) {
       const campMap = new Map(sorted.map(c => [c.key, c])), grpMap = new Map();
       sorted.forEach(c => c.groups.forEach(g => grpMap.set(g.key, g)));
       tbody.querySelectorAll('.camp-row').forEach(tr => tr.addEventListener('click', e => {
-        if (e.target.closest('.btn-camp-detail')) return;
+        if (e.target.closest('.btn-camp-detail') || e.target.closest('.btn-camp-task')) return;
         const k = tr.dataset.campKey;
         if (state.expandedCampaigns.has(k)) state.expandedCampaigns.delete(k); else state.expandedCampaigns.add(k);
         renderCampaignTable(filteredCampaigns); lucide.createIcons();
       }));
       tbody.querySelectorAll('.btn-camp-detail').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); const c = campMap.get(btn.dataset.detailCamp); if (c) openDetailDrawer(c, 'campaign'); }));
+      tbody.querySelectorAll('.btn-camp-task').forEach(btn => btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const c = campMap.get(btn.dataset.taskCamp);
+        if (!c) return;
+        openEventModal({
+          date: TODAY_ISO,
+          title: `[점검] ${c.name}`,
+          category: '입찰점검',
+          memo: `유형: ${c.type} (${classifyProductLine(c.name, c.type)})\n기간: ${state.startB} ~ ${state.endB}\n비용: ${fmtCompactWon(c.b.cost)} / 매출: ${fmtCompactWon(c.b.rev)} / ROAS: ${c.b.roas !== null ? fmtPct(c.b.roas, 1) : '—'}${c.targetRoas ? ` (목표 ${c.targetRoas}%)` : ''}`
+        });
+      }));
       tbody.querySelectorAll('.child-grp-row').forEach(tr => tr.addEventListener('click', () => { const g = grpMap.get(tr.dataset.grpKey); if (g) openDetailDrawer(g, 'group'); }));
     }
 
@@ -3695,13 +3967,93 @@ function doPost(e) {
     // ============================================================
     // 8. DETAIL DRAWER
     // ============================================================
+    function analyzeFunnelDrivers(baseM, curM) {
+      if (!baseM || !curM) return null;
+      const pct = (a, b) => (a > 0 ? ((b - a) / a) * 100 : null);
+      const revPct = pct(baseM.rev, curM.rev);
+      const costPct = pct(baseM.cost, curM.cost);
+      const impPct = pct(baseM.imp, curM.imp);
+      const ctrPct = pct(baseM.ctr, curM.ctr);
+      const cvrPct = pct(baseM.cvr, curM.cvr);
+      const aovPct = pct(baseM.aov, curM.aov);
+      const cpcPct = pct(baseM.cpc, curM.cpc);
+      const clickPct = pct(baseM.click, curM.click);
+      const roasDiff = (baseM.roas !== null && curM.roas !== null) ? (curM.roas - baseM.roas) : null;
+
+      const drivers = [];
+      const addD = (key, label, p, impact, hint) => {
+        if (p === null || !Number.isFinite(p) || Math.abs(p) < 3) return;
+        drivers.push({ key, label, pct: p, impact: Math.abs(impact), hint });
+      };
+      addD('imp', '노출', impPct, impPct, impPct < 0 ? '순위 하락·예산 소진·검색량 감소 점검' : '노출량 확대');
+      addD('ctr', 'CTR', ctrPct, ctrPct, ctrPct < 0 ? '소재/확장소재 매력도·순위 점검' : '클릭률 개선');
+      addD('cvr', '전환율(CVR)', cvrPct, cvrPct * 1.15, cvrPct < 0 ? '키워드 품질·상세페이지/품절·프로모션 점검' : '전환 효율 개선');
+      addD('aov', '객단가(AOV)', aovPct, aovPct * 0.9, aovPct < 0 ? '저단가 옵션 비중 증가' : '고단가 세트 판매 증가');
+      addD('cpc', 'CPC', cpcPct, cpcPct * 0.85, cpcPct > 0 ? '경쟁 입찰 상승 → 키워드 입찰가 점검' : '클릭 단가 절감');
+      drivers.sort((a, b) => b.impact - a.impact);
+
+      const primary = drivers[0] || null;
+      const shortTag = primary
+        ? `${primary.label} ${primary.pct >= 0 ? '+' : ''}${primary.pct.toFixed(0)}%`
+        : (curM.conv === 0 && curM.cost > 0 ? '전환 0건' : '변동 미미');
+      const summary = primary
+        ? `핵심 변동 요인: ${primary.label} ${primary.pct >= 0 ? '+' : ''}${primary.pct.toFixed(1)}% (${primary.hint})`
+        : (curM.conv === 0 && curM.cost > 0 ? '비용이 소진되었으나 구매전환이 0건입니다 — 무전환 키워드/그룹 점검 필요' : '주요 퍼널 지표가 안정적으로 유지되고 있습니다.');
+      return { revPct, costPct, clickPct, impPct, ctrPct, cvrPct, aovPct, cpcPct, roasDiff, drivers: drivers.slice(0, 3), primary, shortTag, summary };
+    }
+
     function openDetailDrawer(item, level) {
       const th = chartTheme();
       const drawer = document.getElementById('detailDrawer'), backdrop = document.getElementById('drawerBackdrop'), panel = document.getElementById('drawerPanel');
+      const campName = level === 'campaign' ? item.name : item.campaign;
+      const itemLabel = level === 'campaign' ? item.name : item.group;
+      const prodLine = classifyProductLine(campName, item.type);
       document.getElementById('drawerSubtitle').textContent = level === 'campaign'
-        ? `${item.type} · 캠페인 상세 (${item.groupCount}개 광고그룹)${item.targetRoas ? ` · 목표 ROAS ${item.targetRoas}%` : ''}`
-        : `${item.type} · ${item.campaign}`;
-      document.getElementById('drawerTitle').textContent = level === 'campaign' ? item.name : item.group;
+        ? `${item.type} · ${prodLine} · 캠페인 상세 (${item.groupCount}개 광고그룹)${item.targetRoas ? ` · 목표 ROAS ${item.targetRoas}%` : ''}`
+        : `${item.type} · ${prodLine} · ${item.campaign}`;
+      document.getElementById('drawerTitle').textContent = itemLabel;
+
+      const addTaskBtn = document.getElementById('btnDrawerAddTask');
+      if (addTaskBtn) {
+        addTaskBtn.onclick = () => {
+          const roasStr = item.b.roas !== null ? fmtPct(item.b.roas, 1) : '—';
+          const tgtStr = item.targetRoas ? ` / 목표 ${item.targetRoas}%` : '';
+          openEventModal({
+            date: TODAY_ISO,
+            title: `[점검] ${itemLabel}`,
+            category: '입찰점검',
+            memo: `유형: ${item.type} (${prodLine})\n기간: ${state.startB} ~ ${state.endB}\n비용: ${fmtCompactWon(item.b.cost)} / 매출: ${fmtCompactWon(item.b.rev)} / ROAS: ${roasStr}${tgtStr}\nCPC: ${fmtWon(item.b.cpc)} / CVR: ${fmtPct(item.b.cvr, 1)} / 전환: ${fmtInt(item.b.conv)}건`
+          });
+        };
+      }
+
+      const editTargetBtn = document.getElementById('btnDrawerEditTargetRoas');
+      const editTargetLbl = document.getElementById('drawerTargetRoasBtnLabel');
+      if (editTargetLbl) editTargetLbl.textContent = item.targetRoas ? `목표 ROAS ${item.targetRoas}% 수정` : '목표 ROAS 설정';
+      if (editTargetBtn) {
+        editTargetBtn.onclick = () => {
+          requireLoginOrRun(() => {
+            const cur = item.targetRoas || '';
+            const val = prompt(`[${campName}]\n목표 ROAS(%)를 숫자로 입력하세요. (예: 500)\n비우거나 0을 입력하면 캠페인명 자동 파싱으로 복원됩니다.`, String(cur));
+            if (val === null) return;
+            const trimmed = val.trim();
+            if (!teamState.dashMeta) teamState.dashMeta = { monthlyBudget: 0, targetRoasOverrides: {} };
+            if (!teamState.dashMeta.targetRoasOverrides) teamState.dashMeta.targetRoasOverrides = {};
+            if (!trimmed || Number(trimmed) <= 0) {
+              delete teamState.dashMeta.targetRoasOverrides[campName];
+              showToast('목표 ROAS 사용자 설정을 초기화했습니다.');
+            } else {
+              const num = Math.round(Number(trimmed));
+              if (!Number.isFinite(num) || num <= 0) { showToast('올바른 숫자를 입력해 주세요.'); return; }
+              teamState.dashMeta.targetRoasOverrides[campName] = num;
+              showToast(`[${campName}] 목표 ROAS를 ${num}%로 저장했습니다.`);
+            }
+            pushTeamToSheet('team_save_calendar', { events: teamState.events });
+            renderAll();
+            closeDetailDrawer();
+          });
+        };
+      }
 
       const metricsRows = [
         { label: '노출수', a: fmtInt(item.a.imp), b: fmtInt(item.b.imp), badge: fmtDeltaBadge(item.impDiff, item.impPct) },
@@ -3782,12 +4134,25 @@ function doPost(e) {
         ? (item.b.roas >= item.targetRoas ? `<span class="text-[11px] font-bold text-apple-green dark:text-emerald-400">목표 ${item.targetRoas}% 달성</span>` : `<span class="text-[11px] font-bold text-apple-red dark:text-rose-400">목표 ${item.targetRoas}% 미달</span>`)
         : `<span class="text-[11px] text-ink-400">전환 ${fmtInt(item.b.conv)}건</span>`;
 
+      const attrInfo = state.compareEnabled ? analyzeFunnelDrivers(item.a, item.b) : null;
+      const attrHtml = attrInfo ? `
+        <div class="rounded-2xl border border-indigo-200/70 dark:border-indigo-500/30 bg-indigo-50/70 dark:bg-indigo-500/10 p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10.5px] font-extrabold text-indigo-700 dark:text-indigo-300">퍼널 변동 원인 자동 분해 (비교 vs 조회)</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/80 dark:bg-white/10 text-indigo-700 dark:text-indigo-200 num">${escapeHtml(attrInfo.shortTag)}</span>
+          </div>
+          <div class="text-xs font-semibold text-ink-800 dark:text-zinc-100 leading-relaxed">${escapeHtml(attrInfo.summary)}</div>
+          ${attrInfo.drivers.length > 1 ? `<div class="flex flex-wrap gap-1.5 pt-0.5">${attrInfo.drivers.map(d => `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/85 dark:bg-white/10 text-ink-700 dark:text-zinc-200 num">${escapeHtml(d.label)} ${d.pct >= 0 ? '+' : ''}${d.pct.toFixed(1)}%</span>`).join('')}</div>` : ''}
+        </div>
+      ` : '';
+
       document.getElementById('drawerBody').innerHTML = `
         <div class="grid grid-cols-3 gap-2.5">
           <div class="sub-surface rounded-2xl bg-ink-50/70 border border-black/[0.05] p-3.5"><div class="text-[10px] text-ink-400">총비용</div><div class="text-sm sm:text-base font-extrabold text-ink-900 dark:text-white num mt-0.5">${fmtCompactWon(item.b.cost)}</div><div class="mt-1">${state.compareEnabled ? fmtDeltaBadge(item.costDiff, item.costPct) : `<span class="text-[11px] text-ink-400 num">일평균 ${fmtCompactWon(Math.round(item.b.cost / dDays))}</span>`}</div></div>
           <div class="sub-surface rounded-2xl bg-ink-50/70 border border-black/[0.05] p-3.5"><div class="text-[10px] text-ink-400">전환매출액</div><div class="text-sm sm:text-base font-extrabold text-ink-900 dark:text-white num mt-0.5">${fmtCompactWon(item.b.rev)}</div><div class="mt-1">${state.compareEnabled ? fmtDeltaBadge(item.revDiff, item.revPct) : `<span class="text-[11px] text-ink-400 num">일평균 ${fmtCompactWon(Math.round(item.b.rev / dDays))}</span>`}</div></div>
           <div class="rounded-2xl bg-dv-50/70 dark:bg-dv-500/15 border border-dv-200/80 dark:border-dv-500/30 p-3.5"><div class="text-[10px] text-dv-600 dark:text-dv-400 font-semibold">ROAS</div><div class="text-sm sm:text-base font-extrabold text-dv-600 dark:text-dv-400 num mt-0.5">${item.b.roas !== null ? fmtPct(item.b.roas, 1) : '—'}</div><div class="mt-1">${state.compareEnabled ? fmtDeltaBadge(item.roasDiff, null, { isRate: true }) : targetSub}</div></div>
         </div>
+        ${attrHtml}
         ${itemTrendHtml}
         <div>
           <h3 class="text-xs font-bold text-ink-900 dark:text-white mb-2.5">${state.compareEnabled ? '전체 퍼널 지표 기간 비교' : '전체 퍼널 지표 요약'}</h3>
@@ -3993,6 +4358,19 @@ function doPost(e) {
         state.dailySeriesB = data.dailyB || [];
         state.swapped = false;
         statusEl.textContent = `✓ 고려은단_캠페인 일별 성과DB 연결됨 (${meta.minDate} ~ ${meta.maxDate} · 총 ${fmtInt(meta.totalRows)}행)`;
+
+        // Also sync recent 60 days of granular daily rows (if updated Code.gs supports action=daily_rows)
+        // so Anomaly Radar, 7-day Sparklines, Monthly Pacing & Detail Drawer trends stay 100% live!
+        fetch(`${state.sheetUrl}?action=daily_rows&days=60`)
+          .then(r => r.json())
+          .then(dr => {
+            if (dr && dr.ok && Array.isArray(dr.rows) && dr.rows.length > 0) {
+              state.localDailyRows = dr.rows;
+              renderAll();
+            }
+          })
+          .catch(() => {});
+
         renderAll();
         if (!silent) showToast('구글 시트 최신 데이터를 반영했습니다.');
       } catch (err) {
@@ -4145,6 +4523,478 @@ function doPost(e) {
       } catch (e) {}
     }
 
+    // ============================================================
+    // 10B. DAILY ANOMALY RADAR · PRODUCT LINES · BUDGET PACING · MISSING DATES
+    // ============================================================
+    let _lastRadarText = '';
+    let _lastProductText = '';
+
+    function detectMissingDatesInfo() {
+      const dateSet = new Set();
+      if (state.dataMode === 'google_sheets' && state.sheetMeta && Array.isArray(state.sheetMeta.dates) && state.sheetMeta.dates.length) {
+        state.sheetMeta.dates.forEach(d => dateSet.add(d));
+      } else if (Array.isArray(state.localDailyRows)) {
+        state.localDailyRows.forEach(r => { if (r[0]) dateSet.add(r[0]); });
+      }
+      const dates = Array.from(dateSet).sort();
+      if (!dates.length) return { dates: [], missing: [], minDate: '', maxDate: '', yesterdayMissing: false, yesterdayIso: '' };
+      const minDate = dates[0], maxDate = dates[dates.length - 1];
+      const missing = [];
+      const cur = new Date(minDate + 'T00:00:00');
+      const end = new Date(maxDate + 'T00:00:00');
+      while (cur <= end) {
+        const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+        if (!dateSet.has(iso)) missing.push(iso);
+        cur.setDate(cur.getDate() + 1);
+      }
+      const yd = parseIsoDateLocal(TODAY_ISO);
+      yd.setDate(yd.getDate() - 1);
+      const yesterdayIso = `${yd.getFullYear()}-${String(yd.getMonth() + 1).padStart(2, '0')}-${String(yd.getDate()).padStart(2, '0')}`;
+      const yesterdayMissing = maxDate < yesterdayIso;
+      return { dates, missing, minDate, maxDate, yesterdayMissing, yesterdayIso };
+    }
+
+    function renderPacingAndDataHealth() {
+      const box = document.getElementById('pacingAndHealthBar');
+      const bfWarn = document.getElementById('briefingMissingDateWarn');
+      const info = detectMissingDatesInfo();
+
+      if (bfWarn) {
+        if (info.missing.length > 0) {
+          bfWarn.textContent = `⚠ 중간 누락 ${info.missing.length}일 (${info.missing.slice(-2).map(d => d.slice(5)).join(', ')})`;
+          bfWarn.classList.remove('hidden');
+        } else if (info.yesterdayMissing) {
+          bfWarn.textContent = `전일자(${info.yesterdayIso.slice(5)}) 미적재`;
+          bfWarn.classList.remove('hidden');
+        } else {
+          bfWarn.classList.add('hidden');
+        }
+      }
+
+      if (!box) return;
+      const rows = Array.isArray(state.localDailyRows) ? state.localDailyRows : [];
+      if (!rows.length || !info.maxDate) {
+        box.innerHTML = '';
+        return;
+      }
+
+      // Compute current month (of latest available data) spend pacing
+      const ym = info.maxDate.slice(0, 7); // YYYY-MM
+      const [yy, mm] = ym.split('-').map(Number);
+      const daysInMonth = new Date(yy, mm, 0).getDate();
+      const monthDaySet = new Set();
+      let monthCost = 0, monthRev = 0;
+      rows.forEach(r => {
+        if (String(r[0] || '').startsWith(ym)) {
+          monthDaySet.add(r[0]);
+          monthCost += Number(r[6]) || 0;
+          monthRev += Number(r[8]) || 0;
+        }
+      });
+      const elapsedDays = Math.max(1, monthDaySet.size);
+      const dailyAvgCost = monthCost / elapsedDays;
+      const projectedCost = dailyAvgCost * daysInMonth;
+      const timePct = Math.min(100, (elapsedDays / daysInMonth) * 100);
+      const budget = Number((typeof teamState !== 'undefined' && teamState.dashMeta && teamState.dashMeta.monthlyBudget) || 0);
+      const spendPct = budget > 0 ? (monthCost / budget) * 100 : 0;
+      const projRatio = budget > 0 ? (projectedCost / budget) * 100 : 0;
+
+      let paceBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-ink-100 dark:bg-white/10 text-ink-600 dark:text-zinc-300">목표 예산 미설정</span>';
+      let barCls = 'bg-dv-500';
+      if (budget > 0) {
+        if (projRatio > 110) { paceBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 dark:bg-rose-500/20 text-apple-red dark:text-rose-300">과소진 주의 (예상 ${Math.round(projRatio)}%)</span>`; barCls = 'bg-apple-red'; }
+        else if (projRatio < 85) { paceBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 dark:bg-blue-500/20 text-apple-blue dark:text-blue-300">미소진 여유 (예상 ${Math.round(projRatio)}%)</span>`; barCls = 'bg-apple-blue'; }
+        else { paceBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/20 text-apple-green dark:text-emerald-300">적정 페이스 (예상 ${Math.round(projRatio)}%)</span>`; barCls = 'bg-apple-green'; }
+      }
+
+      const healthOk = info.missing.length === 0 && !info.yesterdayMissing;
+      box.innerHTML = `
+        <div class="lg:col-span-8 surface-card rounded-[24px] p-4 sm:p-5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="w-2 h-2 rounded-full bg-dv-500"></span>
+              <span class="text-xs font-extrabold text-ink-900 dark:text-white">${yy}년 ${mm}월 예산 소진 페이스</span>
+              ${paceBadge}
+            </div>
+            <button id="btnSetMonthlyBudget" type="button" class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-ink-50 dark:bg-white/5 hover:bg-dv-50 dark:hover:bg-dv-500/15 text-ink-700 dark:text-zinc-200 border border-black/[0.07] dark:border-white/10 transition cursor-pointer">
+              ${budget > 0 ? `목표 ${fmtCompactWon(budget)} 수정` : '+ 월 목표 예산 설정'}
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs num">
+            <div class="rounded-xl bg-ink-50/80 dark:bg-white/[0.03] px-3 py-2">
+              <div class="text-[10px] text-ink-400">월 누적 비용 (${elapsedDays}/${daysInMonth}일)</div>
+              <div class="font-extrabold text-ink-900 dark:text-white mt-0.5">${fmtCompactWon(monthCost)}</div>
+            </div>
+            <div class="rounded-xl bg-ink-50/80 dark:bg-white/[0.03] px-3 py-2">
+              <div class="text-[10px] text-ink-400">일평균 소진</div>
+              <div class="font-bold text-ink-800 dark:text-zinc-200 mt-0.5">${fmtCompactWon(dailyAvgCost)}</div>
+            </div>
+            <div class="rounded-xl bg-dv-50/70 dark:bg-dv-500/10 px-3 py-2">
+              <div class="text-[10px] text-dv-600 dark:text-dv-300">월말 예상 소진</div>
+              <div class="font-extrabold text-dv-700 dark:text-dv-300 mt-0.5">${fmtCompactWon(projectedCost)}</div>
+            </div>
+            <div class="rounded-xl bg-ink-50/80 dark:bg-white/[0.03] px-3 py-2">
+              <div class="text-[10px] text-ink-400">월 누적 ROAS</div>
+              <div class="font-extrabold text-apple-green dark:text-emerald-400 mt-0.5">${monthCost > 0 ? fmtPct((monthRev / monthCost) * 100, 1) : '—'}</div>
+            </div>
+          </div>
+          ${budget > 0 ? `
+            <div class="space-y-1">
+              <div class="relative h-2 w-full rounded-full bg-black/[0.06] dark:bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full ${barCls} transition-all" style="width:${Math.min(100, spendPct).toFixed(1)}%"></div>
+                <div class="absolute top-0 bottom-0 w-0.5 bg-ink-900/60 dark:bg-white/75" style="left:${timePct.toFixed(1)}%" title="시간 경과율 ${timePct.toFixed(1)}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[10px] text-ink-400 num">
+                <span>예산 소진율 <strong class="text-ink-800 dark:text-zinc-200">${spendPct.toFixed(1)}%</strong> (${fmtCompactWon(monthCost)} / ${fmtCompactWon(budget)})</span>
+                <span>경과 기준선 ${timePct.toFixed(0)}%</span>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="lg:col-span-4 surface-card rounded-[24px] p-4 sm:p-5 flex flex-col justify-between gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-ink-900 dark:text-white flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full ${healthOk ? 'bg-apple-green' : 'bg-amber-500'}"></span>
+              <span>일별 데이터 정합성</span>
+            </span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full num ${healthOk ? 'bg-emerald-50 dark:bg-emerald-500/15 text-apple-green dark:text-emerald-400' : 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300'}">${info.dates.length}일 보유</span>
+          </div>
+          <div class="space-y-1.5 text-[11px]">
+            <div class="flex items-center justify-between text-ink-600 dark:text-zinc-300 num">
+              <span>보유 구간</span>
+              <span class="font-bold">${info.minDate} ~ ${info.maxDate}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-ink-600 dark:text-zinc-300">중간 누락일</span>
+              ${info.missing.length === 0
+                ? '<span class="font-bold text-apple-green dark:text-emerald-400">없음 (연속 적재)</span>'
+                : `<span class="font-bold text-apple-red dark:text-rose-300 num">${info.missing.length}일 (${info.missing.slice(-3).map(d => d.slice(5)).join(', ')})</span>`}
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-ink-600 dark:text-zinc-300">전일자(${info.yesterdayIso.slice(5)}) 적재</span>
+              ${info.yesterdayMissing
+                ? '<span class="font-bold text-amber-600 dark:text-amber-300">미적재 · 업로드 필요</span>'
+                : '<span class="font-bold text-apple-green dark:text-emerald-400">반영 완료</span>'}
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 pt-1">
+            <button id="btnHealthUploadCsv" type="button" class="flex-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-dv-50 dark:bg-dv-500/15 text-dv-700 dark:text-dv-300 hover:bg-dv-100 transition cursor-pointer">일별 CSV 올리기</button>
+            <button id="btnHealthSyncSheet" type="button" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-ink-50 dark:bg-white/5 text-ink-700 dark:text-zinc-200 hover:bg-ink-100 transition cursor-pointer">시트 갱신</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnSetMonthlyBudget')?.addEventListener('click', () => {
+        requireLoginOrRun(() => {
+          const curMan = budget > 0 ? Math.round(budget / 10000) : '';
+          const val = prompt(`${yy}년 ${mm}월 목표 광고 예산을 [만원] 단위로 입력하세요.\n예: 5000 입력 시 5,000만원 (0 입력 시 해제)`, String(curMan));
+          if (val === null) return;
+          const numMan = Number(String(val).replace(/[^0-9.]/g, ''));
+          if (!teamState.dashMeta) teamState.dashMeta = { monthlyBudget: 0, targetRoasOverrides: {} };
+          teamState.dashMeta.monthlyBudget = (Number.isFinite(numMan) && numMan > 0) ? Math.round(numMan * 10000) : 0;
+          pushTeamToSheet('team_save_calendar', { events: teamState.events });
+          renderPacingAndDataHealth();
+          showToast(teamState.dashMeta.monthlyBudget > 0 ? `월 목표 예산을 ${fmtCompactWon(teamState.dashMeta.monthlyBudget)}으로 저장했습니다.` : '월 목표 예산 설정을 해제했습니다.');
+        });
+      });
+      document.getElementById('btnHealthUploadCsv')?.addEventListener('click', () => document.getElementById('btnOpenUpload')?.click());
+      document.getElementById('btnHealthSyncSheet')?.addEventListener('click', () => fetchFromGoogleSheets(true, false));
+    }
+
+    function renderDailyAnomalyRadar(allGroups) {
+      const wrap = document.getElementById('dailyAnomalyRadar');
+      const grid = document.getElementById('radarGrid');
+      const strip = document.getElementById('radarHeadlineStrip');
+      const badge = document.getElementById('radarLatestDateBadge');
+      if (!wrap || !grid || !strip) return;
+
+      const rows = Array.isArray(state.localDailyRows) ? state.localDailyRows : [];
+      const dateSet = new Set();
+      rows.forEach(r => { if (r[0]) dateSet.add(r[0]); });
+      const dates = Array.from(dateSet).sort();
+      if (dates.length < 2) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+
+      const latestDate = dates[dates.length - 1];
+      const baseMode = state.radarBase || 'prev7';
+      const baseDates = baseMode === 'prev1'
+        ? [dates[dates.length - 2]]
+        : dates.slice(Math.max(0, dates.length - 8), dates.length - 1);
+      const baseSet = new Set(baseDates);
+      const baseDiv = Math.max(1, baseDates.length);
+      const baseLabel = baseMode === 'prev1' ? `전일(${fmtShortDay(baseDates[0])})` : `직전 ${baseDates.length}일 평균`;
+
+      document.querySelectorAll('.radar-base-btn').forEach(btn => {
+        btn.className = `radar-base-btn px-3 py-1 rounded-full transition cursor-pointer ${btn.dataset.radarBase === baseMode ? 'seg-active' : 'seg-inactive'}`;
+      });
+      if (badge) badge.textContent = `최신일 ${fmtShortDay(latestDate)} vs ${baseLabel}`;
+
+      const campCur = new Map(), campBase = new Map();
+      const grpCur = new Map();
+      let totCur = { imp: 0, click: 0, cost: 0, conv: 0, rev: 0 };
+      let totBase = { imp: 0, click: 0, cost: 0, conv: 0, rev: 0 };
+
+      const addTo = (m, k, r, meta) => {
+        if (!m.has(k)) m.set(k, { ...meta, imp: 0, click: 0, cost: 0, conv: 0, rev: 0 });
+        const t = m.get(k);
+        t.imp += r[4]; t.click += r[5]; t.cost += r[6]; t.conv += r[7]; t.rev += r[8];
+      };
+
+      rows.forEach(r => {
+        const d = r[0];
+        if (state.excludeBrand && String(r[1]).includes('브랜드검색')) return;
+        const ck = `${r[1]}|||${r[2]}`;
+        if (d === latestDate) {
+          addTo(campCur, ck, r, { key: ck, type: r[1], name: r[2] });
+          addTo(grpCur, `${ck}|||${r[3]}`, r, { key: `${ck}|||${r[3]}`, type: r[1], campaign: r[2], group: r[3] });
+          totCur.imp += r[4]; totCur.click += r[5]; totCur.cost += r[6]; totCur.conv += r[7]; totCur.rev += r[8];
+        } else if (baseSet.has(d)) {
+          addTo(campBase, ck, r, { key: ck, type: r[1], name: r[2] });
+          totBase.imp += r[4]; totBase.click += r[5]; totBase.cost += r[6]; totBase.conv += r[7]; totBase.rev += r[8];
+        }
+      });
+
+      const curTotM = calcMetrics(totCur.imp, totCur.click, totCur.cost, totCur.conv, totCur.rev);
+      const baseTotM = calcMetrics(totBase.imp / baseDiv, totBase.click / baseDiv, totBase.cost / baseDiv, totBase.conv / baseDiv, totBase.rev / baseDiv);
+      const totAttr = analyzeFunnelDrivers(baseTotM, curTotM);
+      const totRevDiff = curTotM.rev - baseTotM.rev;
+      const totCostDiff = curTotM.cost - baseTotM.cost;
+      const totRoasDiff = (curTotM.roas !== null && baseTotM.roas !== null) ? (curTotM.roas - baseTotM.roas) : null;
+
+      strip.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 num">
+          <span class="font-extrabold text-ink-900 dark:text-white">${fmtShortDay(latestDate)} 전체:</span>
+          <span>비용 <strong>${fmtCompactWon(curTotM.cost)}</strong> (${totCostDiff >= 0 ? '+' : ''}${fmtCompactWon(totCostDiff)})</span>
+          <span class="text-ink-300">·</span>
+          <span>매출 <strong class="${totRevDiff >= 0 ? 'text-apple-green dark:text-emerald-400' : 'text-apple-red dark:text-rose-400'}">${fmtCompactWon(curTotM.rev)}</strong> (${totRevDiff >= 0 ? '+' : ''}${fmtCompactWon(totRevDiff)})</span>
+          <span class="text-ink-300">·</span>
+          <span>ROAS <strong>${curTotM.roas !== null ? fmtPct(curTotM.roas, 0) : '—'}</strong>${totRoasDiff !== null ? ` (${totRoasDiff >= 0 ? '+' : ''}${totRoasDiff.toFixed(0)}%p)` : ''}</span>
+        </div>
+        <div class="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">${escapeHtml(totAttr ? totAttr.summary : '')}</div>
+      `;
+
+      // Build per-campaign comparison objects
+      const allKeys = new Set([...campCur.keys(), ...campBase.keys()]);
+      const diffs = [];
+      allKeys.forEach(ck => {
+        const cObj = campCur.get(ck) || { key: ck, type: campBase.get(ck).type, name: campBase.get(ck).name, imp: 0, click: 0, cost: 0, conv: 0, rev: 0 };
+        const bObj = campBase.get(ck) || { imp: 0, click: 0, cost: 0, conv: 0, rev: 0 };
+        const cm = calcMetrics(cObj.imp, cObj.click, cObj.cost, cObj.conv, cObj.rev);
+        const bm = calcMetrics(bObj.imp / baseDiv, bObj.click / baseDiv, bObj.cost / baseDiv, bObj.conv / baseDiv, bObj.rev / baseDiv);
+        const attr = analyzeFunnelDrivers(bm, cm);
+        diffs.push({
+          key: ck, type: cObj.type, name: cObj.name, cur: cm, base: bm, attr,
+          revDiff: cm.rev - bm.rev,
+          revPct: bm.rev > 0 ? ((cm.rev - bm.rev) / bm.rev) * 100 : null,
+          costDiff: cm.cost - bm.cost,
+          costPct: bm.cost > 0 ? ((cm.cost - bm.cost) / bm.cost) * 100 : null,
+          impPct: bm.imp > 0 ? ((cm.imp - bm.imp) / bm.imp) * 100 : null,
+          clickPct: bm.click > 0 ? ((cm.click - bm.click) / bm.click) * 100 : null
+        });
+      });
+
+      const revDrops = diffs.filter(x => x.revDiff < -50000 && x.base.rev >= 100000).sort((a, b) => a.revDiff - b.revDiff).slice(0, 3);
+      const zeroConvGrps = Array.from(grpCur.values()).filter(g => g.cost >= 30000 && g.conv === 0 && !String(g.type).includes('브랜드검색')).sort((a, b) => b.cost - a.cost).slice(0, 3);
+      const costSpikes = diffs.filter(x => x.costDiff > 30000 && x.costPct !== null && x.costPct >= 25).sort((a, b) => b.costDiff - a.costDiff).slice(0, 3);
+      const trafficDrops = diffs.filter(x => x.base.click >= 20 && x.clickPct !== null && x.clickPct <= -30).sort((a, b) => a.clickPct - b.clickPct).slice(0, 3);
+      const revWins = diffs.filter(x => x.revDiff > 50000 && (x.cur.roas === null || x.cur.roas >= 300)).sort((a, b) => b.revDiff - a.revDiff).slice(0, 3);
+
+      const allCamps = buildCampaigns(allGroups);
+      const campLookup = new Map(allCamps.map(c => [c.key, c]));
+      const grpLookup = new Map(allGroups.map(g => [g.key, g]));
+
+      const leakItems = zeroConvGrps.length > 0
+        ? zeroConvGrps.map(g => ({
+            level: 'group', key: g.key, title: g.group, sub: g.campaign,
+            metric: `비용 ${fmtCompactWon(g.cost)} · 전환 0건`,
+            driver: `클릭 ${fmtInt(g.click)} · CPC ${fmtWon(g.click > 0 ? g.cost / g.click : 0)}`,
+            taskTitle: `[무전환 점검] ${g.group}`,
+            taskMemo: `${latestDate} 당일 비용 ${fmtWon(g.cost)} 소진 / 전환 0건 (캠페인: ${g.campaign})`
+          }))
+        : costSpikes.map(x => ({
+            level: 'campaign', key: x.key, title: x.name, sub: x.type,
+            metric: `+${fmtCompactWon(x.costDiff)} (+${Math.round(x.costPct)}%)`,
+            driver: `ROAS ${x.cur.roas !== null ? fmtPct(x.cur.roas, 0) : '—'} · ${x.attr ? x.attr.shortTag : ''}`,
+            taskTitle: `[비용 급증] ${x.name}`,
+            taskMemo: `${latestDate} 비용 ${fmtCompactWon(x.cur.cost)} (${baseLabel} 대비 +${Math.round(x.costPct)}%)`
+          }));
+
+      const cards = [
+        {
+          title: '매출 급락 · 원인 분해',
+          badge: `${revDrops.length}건`,
+          tone: 'border-rose-200/80 dark:border-rose-500/30 bg-rose-50/45 dark:bg-rose-500/[0.06]',
+          hdCls: 'text-apple-red dark:text-rose-300',
+          items: revDrops.map(x => ({
+            level: 'campaign', key: x.key, title: x.name, sub: x.type,
+            metric: `${fmtCompactWon(x.revDiff)} (${x.revPct !== null ? Math.round(x.revPct) + '%' : ''})`,
+            driver: x.attr ? x.attr.shortTag : '',
+            taskTitle: `[매출 급락] ${x.name}`,
+            taskMemo: `${latestDate} 매출 ${fmtCompactWon(x.cur.rev)} (${baseLabel} 대비 ${fmtCompactWon(x.revDiff)})\n${x.attr ? x.attr.summary : ''}`
+          }))
+        },
+        {
+          title: zeroConvGrps.length > 0 ? '당일 무전환 지출 누수' : '비용 급증 주의',
+          badge: `${leakItems.length}건`,
+          tone: 'border-amber-200/80 dark:border-amber-500/30 bg-amber-50/45 dark:bg-amber-500/[0.06]',
+          hdCls: 'text-amber-700 dark:text-amber-300',
+          items: leakItems
+        },
+        {
+          title: '클릭·노출 급감 (순위·소재)',
+          badge: `${trafficDrops.length}건`,
+          tone: 'border-indigo-200/80 dark:border-indigo-500/30 bg-indigo-50/45 dark:bg-indigo-500/[0.06]',
+          hdCls: 'text-indigo-700 dark:text-indigo-300',
+          items: trafficDrops.map(x => ({
+            level: 'campaign', key: x.key, title: x.name, sub: x.type,
+            metric: `클릭 ${Math.round(x.clickPct)}% (${fmtInt(x.cur.click)}회)`,
+            driver: `노출 ${x.impPct !== null ? (x.impPct >= 0 ? '+' : '') + Math.round(x.impPct) + '%' : '—'} · 예산/순위 점검`,
+            taskTitle: `[노출·클릭 급감] ${x.name}`,
+            taskMemo: `${latestDate} 클릭 ${fmtInt(x.cur.click)}회 (${baseLabel} 대비 ${Math.round(x.clickPct)}%) — 예산 소진·순위 이탈·소재 반려 확인 필요`
+          }))
+        },
+        {
+          title: '매출·효율 급상승 기회',
+          badge: `${revWins.length}건`,
+          tone: 'border-emerald-200/80 dark:border-emerald-500/30 bg-emerald-50/45 dark:bg-emerald-500/[0.06]',
+          hdCls: 'text-apple-green dark:text-emerald-300',
+          items: revWins.map(x => ({
+            level: 'campaign', key: x.key, title: x.name, sub: x.type,
+            metric: `+${fmtCompactWon(x.revDiff)} · ROAS ${x.cur.roas !== null ? fmtPct(x.cur.roas, 0) : '—'}`,
+            driver: x.attr ? x.attr.shortTag : '',
+            taskTitle: `[확장 검토] ${x.name}`,
+            taskMemo: `${latestDate} 매출 ${fmtCompactWon(x.cur.rev)} (${baseLabel} 대비 +${fmtCompactWon(x.revDiff)}, ROAS ${x.cur.roas !== null ? fmtPct(x.cur.roas, 0) : '—'})`
+          }))
+        }
+      ];
+
+      // Prepare copyable text summary
+      _lastRadarText = [
+        `[고려은단 일별 등락 레이더] ${latestDate} (vs ${baseLabel})`,
+        `- 전체: 비용 ${fmtCompactWon(curTotM.cost)} | 매출 ${fmtCompactWon(curTotM.rev)} (${totRevDiff >= 0 ? '+' : ''}${fmtCompactWon(totRevDiff)}) | ROAS ${curTotM.roas !== null ? fmtPct(curTotM.roas, 0) : '—'}`,
+        totAttr ? `- ${totAttr.summary}` : '',
+        ...cards.filter(c => c.items.length > 0).map(c => `\n■ ${c.title}\n` + c.items.map(it => ` · ${it.title}: ${it.metric}${it.driver ? ` (${it.driver})` : ''}`).join('\n'))
+      ].filter(Boolean).join('\n');
+
+      const flatActionMap = new Map();
+      let seq = 0;
+      grid.innerHTML = cards.map(c => `
+        <div class="rounded-2xl border p-3.5 space-y-2.5 ${c.tone}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11.5px] font-extrabold ${c.hdCls}">${escapeHtml(c.title)}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/80 dark:bg-white/10 ${c.hdCls} num">${c.badge}</span>
+          </div>
+          ${c.items.length === 0
+            ? '<div class="py-5 text-center text-[11px] text-ink-400">특이 변동 항목 없음</div>'
+            : `<div class="space-y-2">${c.items.map(it => {
+                const rid = 'r_' + (++seq);
+                flatActionMap.set(rid, it);
+                return `
+                  <div class="rounded-xl bg-white/90 dark:bg-[#18181D]/90 border border-black/[0.05] dark:border-white/[0.07] p-2.5 space-y-1">
+                    <div class="flex items-start justify-between gap-1.5">
+                      <button type="button" data-radar-open="${rid}" class="btn-radar-open text-left min-w-0 flex-1 group cursor-pointer">
+                        <div class="text-[11.5px] font-bold text-ink-900 dark:text-white truncate group-hover:text-dv-600 transition" title="${escapeHtml(it.title)}">${escapeHtml(it.title)}</div>
+                        <div class="text-[11px] font-extrabold ${c.hdCls} num mt-0.5">${escapeHtml(it.metric)}</div>
+                        <div class="text-[10px] text-ink-500 dark:text-zinc-400 truncate mt-0.5">${escapeHtml(it.driver || it.sub)}</div>
+                      </button>
+                      <button type="button" data-radar-task="${rid}" title="팀 할일/캘린더에 바로 등록" class="btn-radar-task shrink-0 px-2 py-1 rounded-lg text-[10px] font-bold bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white transition cursor-pointer">+할일</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}</div>`}
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.btn-radar-open').forEach(btn => btn.addEventListener('click', () => {
+        const it = flatActionMap.get(btn.dataset.radarOpen);
+        if (!it) return;
+        const target = it.level === 'group' ? grpLookup.get(it.key) : campLookup.get(it.key);
+        if (target) openDetailDrawer(target, it.level);
+        else showToast('현재 필터 기간에 해당 항목이 없습니다.');
+      }));
+      grid.querySelectorAll('.btn-radar-task').forEach(btn => btn.addEventListener('click', () => {
+        const it = flatActionMap.get(btn.dataset.radarTask);
+        if (!it) return;
+        openEventModal({ date: TODAY_ISO, title: it.taskTitle, category: '입찰점검', memo: it.taskMemo });
+      }));
+    }
+
+    function renderProductLines(allGroups) {
+      const grid = document.getElementById('productLineGrid');
+      if (!grid) return;
+      const buckets = new Map();
+      PRODUCT_LINE_ORDER.forEach(pl => buckets.set(pl, { name: pl, groups: [], camps: new Set(), powerRev: 0, shopRev: 0, brandRev: 0 }));
+
+      allGroups.forEach(g => {
+        if (state.excludeBrand && g.type.includes('브랜드검색')) return;
+        const pl = classifyProductLine(g.campaign, g.type);
+        if (!buckets.has(pl)) buckets.set(pl, { name: pl, groups: [], camps: new Set(), powerRev: 0, shopRev: 0, brandRev: 0 });
+        const b = buckets.get(pl);
+        b.groups.push(g);
+        b.camps.add(g.campaign);
+        if (g.type.includes('파워')) b.powerRev += g.b.rev;
+        else if (g.type.includes('쇼핑')) b.shopRev += g.b.rev;
+        else b.brandRev += g.b.rev;
+      });
+
+      const list = Array.from(buckets.values())
+        .filter(b => b.groups.length > 0)
+        .map(b => ({ ...b, agg: aggregateList(b.groups) }))
+        .sort((a, b) => b.agg.b.rev - a.agg.b.rev);
+
+      const totRevAll = Math.max(1, list.reduce((s, x) => s + x.agg.b.rev, 0));
+      _lastProductText = [
+        `[고려은단 제품군별 통합 성과] (${state.startB} ~ ${state.endB})`,
+        ...list.map(x => `- ${x.name} (${x.camps.size}캠페인): 비용 ${fmtCompactWon(x.agg.b.cost)} | 매출 ${fmtCompactWon(x.agg.b.rev)} (${((x.agg.b.rev / totRevAll) * 100).toFixed(1)}%) | ROAS ${x.agg.b.roas !== null ? fmtPct(x.agg.b.roas, 0) : '—'}`)
+      ].join('\n');
+
+      grid.innerHTML = list.map(x => {
+        const share = ((x.agg.b.rev / totRevAll) * 100).toFixed(1);
+        const mixTot = Math.max(1, x.powerRev + x.shopRev + x.brandRev);
+        const pPct = Math.round((x.powerRev / mixTot) * 100);
+        const sPct = Math.round((x.shopRev / mixTot) * 100);
+        const active = state.selectedProductLine === x.name;
+        return `
+          <button type="button" data-prod-line="${escapeHtml(x.name)}" class="btn-prod-line text-left rounded-2xl border p-3.5 transition hover:-translate-y-0.5 cursor-pointer ${active ? 'border-dv-500 ring-2 ring-dv-500/30 bg-dv-50/50 dark:bg-dv-500/15' : 'border-black/[0.06] dark:border-white/[0.08] bg-ink-50/60 dark:bg-white/[0.03] hover:border-dv-300'}">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-xs font-extrabold text-ink-900 dark:text-white truncate">${escapeHtml(x.name)}</span>
+              <span class="text-[10px] font-bold text-ink-400 num shrink-0">${x.camps.size}개</span>
+            </div>
+            <div class="mt-2 flex items-baseline justify-between gap-1 num">
+              <span class="text-[15px] font-extrabold text-ink-900 dark:text-white">${fmtCompactWon(x.agg.b.rev)}</span>
+              <span class="text-xs font-extrabold text-dv-600 dark:text-dv-400">ROAS ${x.agg.b.roas !== null ? fmtPct(x.agg.b.roas, 0) : '—'}</span>
+            </div>
+            <div class="mt-1 flex items-center justify-between text-[10.5px] text-ink-500 dark:text-zinc-400 num">
+              <span>비용 ${fmtCompactWon(x.agg.b.cost)}</span>
+              <span>비중 ${share}%${state.compareEnabled && x.agg.roasDiff !== null ? ` · ${x.agg.roasDiff >= 0 ? '+' : ''}${x.agg.roasDiff.toFixed(0)}%p` : ''}</span>
+            </div>
+            <div class="mt-2 space-y-1">
+              <div class="h-1.5 w-full rounded-full bg-black/[0.06] dark:bg-white/10 overflow-hidden flex">
+                <div class="h-full bg-apple-blue" style="width:${pPct}%" title="파워링크 ${pPct}%"></div>
+                <div class="h-full bg-dv-500" style="width:${sPct}%" title="쇼핑검색 ${sPct}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[9.5px] text-ink-400 num">
+                <span>파워 ${pPct}%</span>
+                <span>쇼핑 ${sPct}%</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.btn-prod-line').forEach(btn => btn.addEventListener('click', () => {
+        const pl = btn.dataset.prodLine;
+        state.selectedProductLine = (state.selectedProductLine === pl) ? 'ALL' : pl;
+        switchTab('campaigns');
+        renderAll();
+        showToast(state.selectedProductLine === 'ALL' ? '제품군 필터를 해제했습니다.' : `[${pl}] 캠페인만 표시합니다.`);
+      }));
+    }
+
     function renderAll() {
       saveDashboardPrefs();
       renderPeriodLabels();
@@ -4159,6 +5009,9 @@ function doPost(e) {
       document.getElementById('navSubCampaigns').textContent = `${filteredCampaigns.length}개 캠페인`;
       document.getElementById('navSubGroups').textContent = `${filteredGroups.length}개 광고그룹`;
 
+      renderPacingAndDataHealth();
+      renderDailyAnomalyRadar(allGroups);
+      renderProductLines(allGroups);
       renderKpis(totalAgg);
       renderOverview(totalAgg, filteredCampaigns, filteredGroups);
       renderTop5View(totalAgg, filteredCampaigns, filteredGroups);
@@ -4309,7 +5162,7 @@ function doPost(e) {
       document.getElementById('selectMinCost').addEventListener('change', e => { state.minCost = Number(e.target.value); state.grpPage = 1; renderAll(); });
 
       document.getElementById('btnResetFilters').addEventListener('click', () => {
-        state.selectedType = 'ALL'; state.excludeBrand = false; state.selectedCampaign = 'ALL';
+        state.selectedType = 'ALL'; state.excludeBrand = false; state.selectedCampaign = 'ALL'; state.selectedProductLine = 'ALL';
         state.statusFilter = 'ALL'; state.minCost = 0; state.searchQuery = ''; state.groupSegment = 'ALL'; state.grpPage = 1;
         document.getElementById('chkExcludeBrand').checked = false;
         document.getElementById('inputSearch').value = '';
@@ -4724,7 +5577,8 @@ function doPost(e) {
       calMonth: _nowLocalDt.getMonth(),
       selectedDate: '',
       calFilter: 'ALL',
-      sheetSynced: false
+      sheetSynced: false,
+      dashMeta: { monthlyBudget: 0, targetRoasOverrides: {} }
     };
 
     function nowStamp() {
@@ -4740,7 +5594,8 @@ function doPost(e) {
           rotations: teamState.rotations,
           events: teamState.events,
           notices: teamState.notices,
-          rouletteHistory: teamState.rouletteHistory
+          rouletteHistory: teamState.rouletteHistory,
+          dashMeta: teamState.dashMeta
         }));
       } catch (e) {}
     }
@@ -4770,6 +5625,12 @@ function doPost(e) {
           if (Array.isArray(parsed.events)) teamState.events = parsed.events;
           if (Array.isArray(parsed.notices)) teamState.notices = parsed.notices;
           if (Array.isArray(parsed.rouletteHistory)) teamState.rouletteHistory = parsed.rouletteHistory;
+          if (parsed.dashMeta && typeof parsed.dashMeta === 'object') {
+            teamState.dashMeta = {
+              monthlyBudget: Number(parsed.dashMeta.monthlyBudget) || 0,
+              targetRoasOverrides: (parsed.dashMeta.targetRoasOverrides && typeof parsed.dashMeta.targetRoasOverrides === 'object') ? parsed.dashMeta.targetRoasOverrides : {}
+            };
+          }
         }
         enforceChanghoonAdmin(teamState.users);
         const savedUid = localStorage.getItem(STORAGE_KEY_USER);
@@ -4833,11 +5694,20 @@ function doPost(e) {
       if (!row) return;
       if (Array.isArray(row.users) && row.users.length) { teamState.users = row.users; enforceChanghoonAdmin(teamState.users); }
       if (Array.isArray(row.rotations)) teamState.rotations = row.rotations.map(r => r && !r.anchorDate ? { ...r, anchorDate: REAL_TODAY_ISO } : r);
+      let hasCloudMeta = false;
       if (Array.isArray(row.events)) {
         const cloudHistory = row.events.filter(x => x && x._kind === 'roulette').map(({ _kind, ...rest }) => rest);
-        const cloudEvents = row.events.filter(x => !x || (x._kind !== 'notice' && x._kind !== 'notice_meta' && x._kind !== 'roulette'));
+        const cloudMeta = row.events.find(x => x && x._kind === 'dash_meta');
+        const cloudEvents = row.events.filter(x => !x || (x._kind !== 'notice' && x._kind !== 'notice_meta' && x._kind !== 'roulette' && x._kind !== 'dash_meta'));
         teamState.events = cloudEvents;
         if (cloudHistory.length) teamState.rouletteHistory = cloudHistory;
+        if (cloudMeta) {
+          hasCloudMeta = true;
+          teamState.dashMeta = {
+            monthlyBudget: Number(cloudMeta.monthlyBudget) || 0,
+            targetRoasOverrides: (cloudMeta.targetRoasOverrides && typeof cloudMeta.targetRoasOverrides === 'object') ? cloudMeta.targetRoasOverrides : {}
+          };
+        }
       }
       teamState.sheetSynced = true;
       if (teamState.currentUser) {
@@ -4847,6 +5717,12 @@ function doPost(e) {
       saveTeamLocal();
       renderHeaderUser();
       renderTeamView();
+      if (hasCloudMeta && typeof renderAll === 'function') {
+        renderAll();
+      } else {
+        if (typeof renderPacingAndDataHealth === 'function') renderPacingAndDataHealth();
+        if (typeof renderDailyTrendChart === 'function') renderDailyTrendChart();
+      }
       if (!document.getElementById('loginScreen')?.classList.contains('hidden')) {
         renderLoginScreenAccounts();
       }
@@ -4865,7 +5741,8 @@ function doPost(e) {
         lastLocalPushTs = Date.now();
         const packedEvents = [
           ...teamState.events.map(ev => ({ ...ev })),
-          ...teamState.rouletteHistory.slice(0, 10).map(h => ({ _kind: 'roulette', ...h }))
+          ...teamState.rouletteHistory.slice(0, 10).map(h => ({ _kind: 'roulette', ...h })),
+          { _kind: 'dash_meta', monthlyBudget: Number(teamState.dashMeta?.monthlyBudget) || 0, targetRoasOverrides: teamState.dashMeta?.targetRoasOverrides || {} }
         ];
         const payload = {
           team_id: DEFAULT_SUPABASE_CFG.teamId,
@@ -7449,14 +8326,18 @@ function doPost(e) {
       document.getElementById('rotationModal').classList.remove('hidden');
     }
 
-    function openEventModal() {
+    function openEventModal(prefill = null) {
       const sel = document.getElementById('evAssigneeInput');
       sel.innerHTML = teamState.users.filter(u => u.active !== false).map(u => `<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}${u.role === 'admin' ? ' (팀장)' : ''}</option>`).join('');
-      if (teamState.currentUser) sel.value = teamState.currentUser.name;
-      document.getElementById('evDateInput').value = teamState.selectedDate || TODAY_ISO;
-      document.getElementById('evTitleInput').value = '';
-      document.getElementById('evMemoInput').value = '';
+      if (prefill && prefill.assignee) sel.value = prefill.assignee;
+      else if (teamState.currentUser) sel.value = teamState.currentUser.name;
+      document.getElementById('evDateInput').value = (prefill && prefill.date) || teamState.selectedDate || TODAY_ISO;
+      const catEl = document.getElementById('evCatInput');
+      if (catEl && prefill && prefill.category) catEl.value = prefill.category;
+      document.getElementById('evTitleInput').value = (prefill && prefill.title) || '';
+      document.getElementById('evMemoInput').value = (prefill && prefill.memo) || '';
       document.getElementById('eventModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
     }
 
     function openUsersModal() {
@@ -9081,6 +9962,23 @@ function doPost(e) {
       document.getElementById('btnBriefingRefreshSheet')?.addEventListener('click', () => {
         if (state.sheetUrl) fetchFromGoogleSheets(true, false);
         else { showToast('연결된 구글 시트가 없어 시트 설정 창을 엽니다.'); document.getElementById('btnOpenSheetModal')?.click(); }
+      });
+
+      document.querySelectorAll('.radar-base-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.radarBase = btn.dataset.radarBase || 'prev7';
+        renderDailyAnomalyRadar(buildJoinedGroups());
+      }));
+      document.getElementById('btnCopyRadarSummary')?.addEventListener('click', () => {
+        if (!_lastRadarText) { showToast('복사할 등락 이슈가 없습니다.'); return; }
+        navigator.clipboard?.writeText(_lastRadarText).then(() => showToast('일별 등락 레이더 요약이 복사되었습니다.')).catch(() => showToast('복사에 실패했습니다.'));
+      });
+      document.getElementById('btnCopyProductSummary')?.addEventListener('click', () => {
+        if (!_lastProductText) { showToast('복사할 제품군 요약이 없습니다.'); return; }
+        navigator.clipboard?.writeText(_lastProductText).then(() => showToast('제품군별 통합 성과 요약이 복사되었습니다.')).catch(() => showToast('복사에 실패했습니다.'));
+      });
+      document.getElementById('btnClearProductLine')?.addEventListener('click', () => {
+        state.selectedProductLine = 'ALL';
+        renderAll();
       });
 
       // Electron Desktop App IPC Listeners (Popup click -> Jump to tab, Tray DND sync, Theme sync)
